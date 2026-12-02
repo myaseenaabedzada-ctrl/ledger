@@ -1,9 +1,9 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart Ledger</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d6a63">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1316">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Smart Ledger">
 <style>html,body{margin:0;height:100%}</style></head><body>
-
+<title>Smart Ledger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -62,6 +62,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .chip[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);border-color:transparent;font-weight:600}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.cats{margin-top:2px}.chips.cats .chip,.catpick .chip{display:inline-flex;align-items:center;gap:7px}.catpick{flex-wrap:wrap;overflow:visible}
 
 .bal{position:relative;z-index:1;background:var(--hero-card);border-radius:22px;padding:16px 18px;margin-bottom:-52px;box-shadow:var(--shadow);border:1px solid rgba(var(--ov),.08)}
 .balcar{position:relative;z-index:1;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin-bottom:-64px;padding-bottom:14px;-webkit-overflow-scrolling:touch}
@@ -92,6 +93,11 @@ main.pg{padding:0 0 40px}
 .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;border:1.5px solid}
 .ico.in{background:var(--pos-soft);color:var(--pos);border-color:var(--pos)}
 .ico.out{background:var(--neg-soft);color:var(--neg);border-color:var(--neg)}
+.ico.lg{width:52px;height:52px;border-radius:16px;border:0;background:var(--pos-soft)}.ico.lg svg{width:28px;height:28px}
+.ico.lg.in{background:var(--pos-soft);color:var(--pos)}.ico.lg.out{background:#ffefe0;color:#d9731a}
+:root[data-theme="dark"] .ico.lg.out{background:#3a2a1c;color:#ff9a4d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ico.lg.out{background:#3a2a1c;color:#ff9a4d}}
+.qbbar{display:flex;gap:8px;margin:2px 0 4px}.qbbar .btn{min-height:44px;font-size:14px;flex:1}
 .mid{flex:1;min-width:0}
 .mid b{display:block;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mid span{color:var(--muted);font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -618,6 +624,9 @@ const ic=(d,w)=>'<svg width="'+(w||24)+'" height="'+(w||24)+'" viewBox="0 0 24 2
 const COIN='<circle cx="11" cy="13" r="8"/><path d="M11 9v8M13.2 10.5c-.5-.6-1.3-.9-2.2-.9-1.2 0-2.1.6-2.1 1.5 0 2 4.4.9 4.4 2.9 0 .9-.9 1.5-2.2 1.5-.9 0-1.8-.3-2.3-.9"/>';
 const GEAR='<path d="M12 3l2.2 1.6 2.7-.1 1 2.5 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-1 2.5-2.7-.1L12 21l-2.2-1.6-2.7.1-1-2.5L3.9 15.4l.8-2.6-.8-2.6L6.1 8.6l1-2.5 2.7.1z"/>';
 const I={
+  incB:ic('<path d="M3 17h4l4 2 8-3a1.6 1.6 0 0 0-1.4-2.8L12 14"/><path d="M7 17v-4h2"/><circle cx="14.5" cy="6.5" r="3.5"/><path d="M14.5 4.8v3.4M13 6.8l1.5 1.5 1.5-1.5"/>'),
+  expB:ic('<rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.5 4.5V3h5v1.5"/><circle cx="12" cy="11" r="2.2"/><path d="M8 17c.6-2 2-3 4-3s3.4 1 4 3"/>'),
+  qb:ic('<path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/>'),
   refresh:ic('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'),
   cam:ic('<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>'),
   home:ic('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M12 17v-3"/>'),
@@ -687,6 +696,11 @@ function applyPalette(){
     p('--brand-soft','hsl('+h+' 35% 89%)');p('--on-brand','#ffffff');
   }
   setTimeout(()=>{applying=false},0);
+  try{
+    let m=document.querySelector('meta[name=theme-color]');
+    if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
+    m.content=d?'#0d1316':'#f2f6f5';
+  }catch(e){}
 }
 function applyTheme(){
   const r=document.documentElement,t=S.settings.theme;
@@ -886,13 +900,64 @@ function homeView(){
    +'<div class="sec-t">معاملات امروز</div>'
    +(items.length?items.map(feedItem).join(''):emptyState('لیست خالی','امروز معامله‌ای اضافه نکردید.'));
 }
+
+const CAT_ICO={
+ all:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ personal:'<rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9.5 4.5V3h5v1.5"/><circle cx="12" cy="11" r="2.2"/><path d="M8 17c.6-2 2-3 4-3s3.4 1 4 3"/>',
+ home:'<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+ health:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M7.5 12h9"/>',
+ food:'<path d="M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 5-3 8h3v10"/>',
+ travel:'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3"/>',
+ debt:'<path d="M3 14h4l3 2h5a1.5 1.5 0 0 0 0-3h-3"/><path d="M7 14v6H3"/><circle cx="16" cy="6.5" r="3"/>',
+ kids:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c1 1.8 5 1.8 7 0M9.5 10h.01M14.5 10h.01"/>',
+ transport:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3M8.5 14h.01M15.5 14h.01"/>',
+ tax:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m9 15 6-6M9.5 9.5h.01M14.5 14.5h.01"/>',
+ room:'<path d="M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/>',
+ gift:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C11 5 7 5 7 7.5S11 9 12 9zM12 9c1-4 5-4 5-1.5S13 9 12 9z"/>',
+ edu:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>',
+ cloth:'<path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/>',
+ fun:'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',
+ charity:'<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',
+ bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ util:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+ ins:'<path d="M12 3 5 6v6c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ other:'<path d="M9 4h6l-1.500 3h-3z"/><path d="M8 8c-3 3-4 6-4 9a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3c0-3-1-6-4-9"/><path d="M12 11v6"/>',
+ salary:'<path d="M3 17h4l4 2 8-3a1.600 1.600 0 0 0-1.400-2.800L12 14"/><path d="M7 17v-4h2"/><circle cx="14.500" cy="6.500" r="3.500"/>',
+ free:'<rect x="5" y="5" width="14" height="10" rx="1.500"/><path d="M3 19h18"/>',
+ biz:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+ invest:'<ellipse cx="12" cy="7" rx="6" ry="3"/><path d="M6 7v5c0 1.700 2.700 3 6 3s6-1.300 6-3V7M6 12v5c0 1.700 2.700 3 6 3s6-1.300 6-3v-5"/>',
+ comm:'<circle cx="8" cy="8" r="2.500"/><circle cx="16" cy="16" r="2.500"/><path d="M18 5 6 19"/>',
+ online:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ rent:'<path d="M4 11l8-7 8 7v9H4z"/><circle cx="12" cy="13" r="2"/>',
+ reward:'<path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z"/>',
+ subsidy:'<path d="M3 17h4l4 2 8-3a1.600 1.600 0 0 0-1.400-2.800L12 14"/><path d="M7 17v-4h2"/><circle cx="14.500" cy="6.500" r="3.500"/>',
+ retire:'<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+ market:'<path d="M4 4h16v10H4zM12 14v6M8 20l4-6 4 6"/>',
+ project:'<path d="M4 4v16h16"/><path d="m8 15 3-4 3 2 4-6"/>',
+ save:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M12 10v7M10 12c0-1.500 4-1.500 4 0s-4 1.500-4 3 4 1.500 4 0"/>'
+};
+const CATS={
+ expense:[['personal','مصارف شخصی'],['home','خانه'],['health','صحت'],['food','خوراک'],['travel','سفر'],['debt','قرضداری'],['kids','مصارف کودکان'],['transport','ترانسپورت'],['tax','مالیات'],['room','اطاق'],['gift','هدیه'],['edu','آموزش'],['cloth','پوشاک'],['fun','سرگرمی'],['charity','خیریه'],['bill','صورتحساب'],['util','خدمات رفاهی'],['ins','بیمه'],['other','موارد دیگر']],
+ income:[['salary','معاش'],['free','کاری آزاد'],['biz','تجارت'],['invest','سرمایه‌گذاری'],['comm','کارمزد'],['online','درآمد آنلاین'],['rent','درآمد اجاره‌ای'],['reward','پاداش'],['subsidy','یارانه'],['retire','بازنشستگی'],['market','بازاریابی'],['project','پروژه'],['gift','هدیه'],['save','پس‌انداز'],['other','موارد دیگر']]
+};
+const catOf=(kind,id)=>(CATS[kind]||[]).find(c=>c[0]===id);
+const catIco=id=>ic(CAT_ICO[id]||CAT_ICO.other,18);
+function catChips(kind){
+  ui.cat=ui.cat||{income:'all',expense:'all'};
+  const cur=ui.cat[kind]||'all';
+  let h='<div class="chips cats" role="group" aria-label="دسته‌بندی"><button class="chip" data-act="setcat" data-kind="'+kind+'" data-v="all" aria-pressed="'+(cur==='all')+'">'+catIco('all')+'همه</button>';
+  CATS[kind].forEach(c=>{h+='<button class="chip" data-act="setcat" data-kind="'+kind+'" data-v="'+c[0]+'" aria-pressed="'+(cur===c[0])+'">'+catIco(c[0])+c[1]+'</button>'});
+  return h+'</div>';
+}
 function listView(kind){
-  const arr=(kind==='income'?S.income:S.expense).filter(x=>x.cur===ui.homeCur).sort((a,b)=>a.date<b.date?1:-1);
-  const h='<div style="height:14px"></div>'+curChips(ui.homeCur,false,'homecur');
+  ui.cat=ui.cat||{income:'all',expense:'all'};const fc=ui.cat[kind]||'all';
+  const arr=(kind==='income'?S.income:S.expense).filter(x=>x.cur===ui.homeCur&&(fc==='all'||x.cat===fc)).sort((a,b)=>a.date<b.date?1:-1);
+  const h='<div style="height:14px"></div>'+curChips(ui.homeCur,false,'homecur')+catChips(kind);
   if(!arr.length)return h+'<div class="empty">هنوز موردی ثبت نشده.<br>با دکمه پایین شروع کنید.</div>';
   return h+arr.map(x=>{
     const neg=kind==='expense';
-    return '<button class="row" data-act="edit" data-kind="'+kind+'" data-id="'+x.id+'"><span class="ico '+(neg?'out':'in')+'">'+(neg?I.up:I.down)+'</span><div class="mid"><b>'+U(x.title)+'</b><span>'+U(x.note||'')+'</span></div><div class="amt '+(neg?'neg':'pos')+'">'+money(neg?-x.amt:x.amt,x.cur,true)+'<small>'+dlabel(x.date)+'</small></div></button>';
+    return swWrap('<button class="row" data-act="edit" data-kind="'+kind+'" data-id="'+x.id+'"><span class="ico lg '+(neg?'out':'in')+'">'+(neg?I.expB:I.incB)+'</span><div class="mid"><b>'+U(x.title)+'</b><span>'+U(((catOf(kind,x.cat)||[])[1]||'')+(x.cat&&x.note?' · ':'')+(x.note||''))+'</span></div><div class="amt '+(neg?'neg':'pos')+'">'+money(neg?-x.amt:x.amt,x.cur,true)+'<small>'+dlabel(x.date)+'</small></div></button>',
+      '<button class="swb ed" data-act="edit" data-kind="'+kind+'" data-id="'+x.id+'">'+I.pencil+'<span>ویرایش</span></button><button class="swb del" data-act="delentry" data-kind="'+kind+'" data-id="'+x.id+'">'+I.trash+'<span>حذف</span></button>');
   }).join('');
 }
 function filtered(){
@@ -1046,7 +1111,7 @@ function reportsView(){
   }
   const items=repEntries(r,c);
   h+='<div class="sec-t">تراکنش‌ها</div>'+(items.length?items.slice(0,150).map(feedItem).join('')+(items.length>150?'<div class="empty" style="padding:12px">فقط ۱۵۰ مورد آخر نشان داده می‌شود.</div>':''):'<div class="empty">در این بازه تراکنشی ثبت نشده.</div>');
-  h+='<div class="xgrid"><button class="btn alt" data-act="reppdf">'+I.pdf+'ذخیره PDF</button><button class="btn alt" data-act="repxls">'+I.xls+'ذخیره Excel</button><button class="btn alt" data-act="repprint">'+I.print+'چاپ</button><button class="btn alt" data-act="repcopy">'+I.share+'کپی گزارش</button></div><p class="hint">برای چاپ، فایل PDF را ذخیره کنید و از برنامه PDF یا مرورگر چاپ بگیرید. محل ذخیره را دستگاه شما تعیین می‌کند.</p>'+credit(true);
+  h+='<div class="xgrid"><button class="btn alt" data-act="reppdf">'+I.pdf+'ذخیره PDF</button><button class="btn alt" data-act="repxls">'+I.xls+'ذخیره Excel</button><button class="btn alt" data-act="repprint">'+I.print+'چاپ</button><button class="btn alt" data-act="repqb">'+I.qb+'خروجی QuickBooks</button><button class="btn alt" data-act="repcopy">'+I.share+'کپی گزارش</button></div><p class="hint">برای چاپ، فایل PDF را ذخیره کنید و از برنامه PDF یا مرورگر چاپ بگیرید. محل ذخیره را دستگاه شما تعیین می‌کند.</p>'+credit(true);
   return h;
 }
 
@@ -1123,7 +1188,7 @@ function titlesView(){
 const LIC_SECRET='7BDB5D345FDA0C5E40C558A8';
 const LIC_CONTACT='0781400008';
 const FREE_CUST=15;
-const PREM_ACTS=new Set(['reppdf','repprint','repxls','custpdf','ledpdf']);
+const PREM_ACTS=new Set(['reppdf','repprint','repxls','custpdf','ledpdf','repqb']);
 function sha256(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const m=unescape(encodeURIComponent(str)),l=m.length,w=[];
@@ -1312,10 +1377,12 @@ const optRow=(act,v,label,on)=>'<button class="opt" role="radio" aria-checked="'
 
 function entrySheet(kind,item){
   const isI=kind==='income',edit=!!item;
+  ui.tmpCat=item?(item.cat||''):((ui.cat&&ui.cat[kind])||'');if(ui.tmpCat==='all')ui.tmpCat='';
   openSheet('<h2>'+(edit?'ویرایش ':'')+(isI?'درآمد':'هزینه')+(edit?'':' جدید')+'</h2>'
    +'<div class="f"><label for="e-title">عنوان</label><input id="e-title" value="'+esc(item?item.title:'')+'" placeholder="'+(isI?'مثلاً فروش روزانه':'مثلاً خرید میوه')+'"></div>'
    +'<div class="two"><div class="f"><label for="e-amt">مبلغ</label><input id="e-amt" inputmode="decimal" value="'+(item?item.amt:'')+'" placeholder="0"></div>'
    +'<div class="f"><label for="e-cur">واحد پول</label>'+curSelect('e-cur',item?item.cur:ui.homeCur)+'</div></div>'
+   +'<div class="f"><label>دسته‌بندی</label><div class="chips catpick" id="e-cats">'+CATS[kind].map(c=>'<button type="button" class="chip" data-act="pickcat" data-v="'+c[0]+'" aria-pressed="'+((ui.tmpCat||'')===c[0])+'">'+catIco(c[0])+c[1]+'</button>').join('')+'</div></div>'
    +'<div class="f"><label for="e-note">توضیح (اختیاری)</label><input id="e-note" value="'+esc(item?item.note:'')+'"></div>'
    +'<div class="f"><label for="e-date">تاریخ (اختیاری)</label><input type="date" id="e-date" value="'+esc(item&&item.date?item.date:today())+'"></div>'
    +'<div class="err" id="err" role="alert"></div>'
@@ -1800,6 +1867,16 @@ async function exportLedgerPdf(){
     await saveFile('ledger-'+today()+'.pdf',makePdf(pages.map(cv=>b64bytes(cv.toDataURL('image/jpeg',.9))),pages[0].width,pages[0].height));
   }catch(e){toast('ساخت فایل ممکن نشد')}
 }
+async function exportQB(){
+  const r=repRange(),cur=ui.homeCur;
+  const arr=repEntries(r,cur).filter(x=>x.kind==='in'||x.kind==='out').sort((a,b)=>a.date<b.date?-1:1);
+  if(!arr.length){toast('در این بازه درآمد یا هزینه‌ای نیست');return}
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const dt=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x);return m?m[2]+'/'+m[3]+'/'+m[1]:x};
+  const rows=[['Date','Description','Amount','Memo','Currency']].concat(arr.map(x=>[dt(x.date),x.title,(x.kind==='in'?1:-1)*Math.abs(x.amt),x.note||'',cur]));
+  const csv='\uFEFF'+rows.map(r2=>r2.map((c,i)=>i===2?c:q(c)).join(',')).join('\r\n');
+  await saveFile('quickbooks-'+cur+'-'+today()+'.csv',new TextEncoder().encode(csv));
+}
 async function exportXlsx(){
   try{
     const r=repRange(),cur=ui.homeCur,d=repCompute(r,cur),T=tl(),items=repEntries(r,cur);
@@ -2042,6 +2119,8 @@ function run(a,d,t){
     case 'repxls':exportXlsx();break;
     case 'tab':ui.tab=d.v;render();break;
     case 'homecur':ui.homeCur=d.v;render();break;
+    case 'setcat':ui.cat=ui.cat||{income:'all',expense:'all'};ui.cat[d.kind]=d.v;render();{const sc=document.querySelector('.chips.cats .chip[aria-pressed=true]');if(sc&&sc.scrollIntoView)sc.scrollIntoView({inline:'center',block:'nearest'})}break;
+    case 'pickcat':{ui.tmpCat=(ui.tmpCat===d.v?'':d.v);document.querySelectorAll('#e-cats .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===ui.tmpCat)));break}
     case 'filter':ui.filter=d.v;render();break;
     case 'hide':ui.hide=!ui.hide;render();break;
     case 'profile':ui.prev=ui.tab;ui.tab='profile';render();break;
@@ -2156,10 +2235,17 @@ function run(a,d,t){
       if(!(amt>0)){setErr('مبلغ را به عدد و بیشتر از صفر وارد کنید.');return}
       const arr=d.kind==='income'?S.income:S.expense,cur=document.getElementById('e-cur').value,note=document.getElementById('e-note').value.trim();
       const dv=document.getElementById('e-date').value,dt=/^\d{4}-\d{2}-\d{2}$/.test(dv)?dv:today();
-      if(d.id){const it=arr.find(x=>x.id===d.id);it.title=title;it.amt=amt;it.cur=cur;it.note=note;it.date=dt}
-      else arr.push({id:uid(),title:title,note:note,amt:amt,cur:cur,date:dt});
+      if(d.id){const it=arr.find(x=>x.id===d.id);it.title=title;it.amt=amt;it.cur=cur;it.note=note;it.date=dt;it.cat=ui.tmpCat||''}
+      else arr.push({id:uid(),title:title,note:note,amt:amt,cur:cur,date:dt,cat:ui.tmpCat||''});
       ui.homeCur=cur;save();closeSheet();render();toast('ثبت شد');break}
-    case 'delentry':{const arr2=d.kind==='income'?S.income:S.expense;const i=arr2.findIndex(x=>x.id===d.id);if(i>-1)arr2.splice(i,1);save();closeSheet();render();toast('حذف شد');break}
+    case 'delentry':confirmSheet('این مورد حذف شود؟','dodelentry','data-kind="'+d.kind+'" data-id="'+d.id+'"',S.settings.pinHash?'برای حذف، پین‌کد را وارد می‌کنید.':'');break;
+    case 'dodelentry':{
+      const kk=d.kind,ii=d.id;
+      const go=()=>{const arr2=kk==='income'?S.income:S.expense;const i=arr2.findIndex(x=>x.id===ii);if(i>-1)arr2.splice(i,1);save();closeSheet();render();toast('حذف شد')};
+      closeSheet();
+      if(S.settings.pinHash)showPin('verify',go);else go();
+      break}
+    case 'repqb':exportQB();break;
     case 'addcust':custSheet();break;
     case 'savecust':{
       if(!isPremium()&&S.customers.length>=FREE_CUST){closeSheet();premSheet('نسخه رایگان تا '+FREE_CUST+' مشتری را پشتیبانی می‌کند. برای مشتری بیشتر، پریمیوم را فعال کنید.');return}
