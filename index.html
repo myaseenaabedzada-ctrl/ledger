@@ -6,7 +6,7 @@
 <title>Smart Ledger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Layout: phone-shaped app. Hero band + cards, bottom tabs (5), full-page sub screens (personalization, calendar, premium), bottom sheets for forms, PIN lock overlay */
 :root{
@@ -166,6 +166,7 @@ main.pg{padding:0 0 40px}
 .ph{padding:5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:13px;direction:ltr}
 .pvbox{background:var(--bg);border-radius:16px;padding:12px 14px;white-space:pre-wrap;line-height:1.9;margin-bottom:14px}
 
+.lkname{font-family:system-ui,sans-serif;direction:ltr;font-weight:800;font-size:22px;letter-spacing:.3px;margin:10px 0 2px;color:var(--fg)}
 .swr{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .swr .row{border-bottom:0;padding:12px 2px}
 .swrf{position:relative;background:var(--surface);transition:transform .22s ease;touch-action:pan-y;z-index:1}
@@ -630,7 +631,7 @@ const I={
   refresh:ic('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>'),
   cam:ic('<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>'),
   home:ic('<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M12 17v-3"/>'),
-  inc:ic(COIN+'<path d="M17 2v4.5m0 0h-4.5M17 6.5l-4 4" stroke-width="1.9"/>'),
+  inc:ic(COIN+'<path d="M18 1.5l-5 5M13 2v4.5h4.5" stroke-width="1.9"/>'),
   exp:ic(COIN+'<path d="M14.5 2.5H20v5.5M20 2.5l-5 5" stroke-width="1.9"/>'),
   book:ic('<path d="M5 7.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M12 10.5v5M9.5 13h5"/>'),
   rep:ic('<path d="M5 20V11M12 20V4M19 20v-6"/>'),
@@ -949,16 +950,27 @@ function catChips(kind){
   CATS[kind].forEach(c=>{h+='<button class="chip" data-act="setcat" data-kind="'+kind+'" data-v="'+c[0]+'" aria-pressed="'+(cur===c[0])+'">'+catIco(c[0])+c[1]+'</button>'});
   return h+'</div>';
 }
-function listView(kind){
-  ui.cat=ui.cat||{income:'all',expense:'all'};const fc=ui.cat[kind]||'all';
-  const arr=(kind==='income'?S.income:S.expense).filter(x=>x.cur===ui.homeCur&&(fc==='all'||x.cat===fc)).sort((a,b)=>a.date<b.date?1:-1);
-  const h='<div style="height:14px"></div>'+curChips(ui.homeCur,false,'homecur')+catChips(kind);
-  if(!arr.length)return h+'<div class="empty">هنوز موردی ثبت نشده.<br>با دکمه پایین شروع کنید.</div>';
-  return h+arr.map(x=>{
+function entRows(kind){
+  ui.cat=ui.cat||{income:'all',expense:'all'};ui.sq=ui.sq||{income:'',expense:''};
+  const fc=ui.cat[kind]||'all',qq=dig(ui.sq[kind]||'').trim().toLowerCase();
+  const arr=(kind==='income'?S.income:S.expense).filter(x=>{
+    if(x.cur!==ui.homeCur)return false;
+    if(fc!=='all'&&x.cat!==fc)return false;
+    if(!qq)return true;
+    const cn=(catOf(kind,x.cat)||[])[1]||'';
+    return (x.title+' '+(x.note||'')+' '+cn+' '+x.amt).toLowerCase().indexOf(qq)>-1;
+  }).sort((a,b)=>a.date<b.date?1:-1);
+  if(!arr.length)return '<div class="empty">'+(qq||fc!=='all'?'موردی پیدا نشد.':'هنوز موردی ثبت نشده.<br>با دکمه پایین شروع کنید.')+'</div>';
+  return arr.map(x=>{
     const neg=kind==='expense';
     return swWrap('<button class="row" data-act="edit" data-kind="'+kind+'" data-id="'+x.id+'"><span class="ico lg '+(neg?'out':'in')+'">'+(neg?I.expB:I.incB)+'</span><div class="mid"><b>'+U(x.title)+'</b><span>'+U(((catOf(kind,x.cat)||[])[1]||'')+(x.cat&&x.note?' · ':'')+(x.note||''))+'</span></div><div class="amt '+(neg?'neg':'pos')+'">'+money(neg?-x.amt:x.amt,x.cur,true)+'<small>'+dlabel(x.date)+'</small></div></button>',
       '<button class="swb ed" data-act="edit" data-kind="'+kind+'" data-id="'+x.id+'">'+I.pencil+'<span>ویرایش</span></button><button class="swb del" data-act="delentry" data-kind="'+kind+'" data-id="'+x.id+'">'+I.trash+'<span>حذف</span></button>');
   }).join('');
+}
+function listView(kind){
+  ui.sq=ui.sq||{income:'',expense:''};
+  return '<div style="height:14px"></div><div class="srow" style="margin-bottom:10px"><label class="search">'+I.search+'<input id="eq" data-kind="'+kind+'" type="search" placeholder="جستجو در '+(kind==='income'?'درآمدها':'هزینه‌ها')+'" value="'+esc(ui.sq[kind]||'')+'" autocomplete="off"></label></div>'
+    +curChips(ui.homeCur,false,'homecur')+catChips(kind)+'<div id="entlist">'+entRows(kind)+'</div>';
 }
 function filtered(){
   const q=dig(ui.q).trim().toLowerCase();
@@ -1032,7 +1044,7 @@ function txEditSheet(id,tid){
   const c=S.customers.find(x=>x.id===id);const x=c&&c.tx.find(y=>y.id===tid);if(!x)return;
   const T=tl();
   openSheet('<h2>ویرایش '+esc(x.amt>0?T.pos:T.neg)+'</h2>'
-   +'<div class="two"><div class="f"><label for="t-amt">مقدار</label><input id="t-amt" inputmode="decimal" value="'+Math.abs(x.amt)+'"></div>'
+   +'<div class="two"><div class="f"><label for="t-amt">مقدار</label><input id="t-amt" inputmode="decimal" value="'+String(Math.abs(x.amt)).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'"></div>'
    +'<div class="f"><label for="t-cur">واحد پول</label>'+curSelect('t-cur',tcur(c,x))+'</div></div>'
    +'<div class="f"><label for="t-note">جزییات</label><input id="t-note" value="'+esc(x.note||'')+'"></div>'
    +'<div class="f"><label for="t-date">تاریخ</label><input type="date" id="t-date" value="'+esc(x.date)+'"></div>'
@@ -1303,6 +1315,7 @@ function render(){
   document.getElementById('fabwrap').innerHTML=fab();
   const tb=document.getElementById('tabs');tb.innerHTML=tabs();tb.hidden=ui.tab==='profile'||ui.tab==='cust'||!!pg;
   const q=document.getElementById('q');
+  const eq=document.getElementById('eq');if(eq)eq.addEventListener('input',()=>{ui.sq=ui.sq||{};ui.sq[eq.dataset.kind]=eq.value;const el=document.getElementById('entlist');el.innerHTML=entRows(eq.dataset.kind);tr(el)});
   const cq=document.getElementById('cq');if(cq)cq.addEventListener('input',()=>{ui.cq=cq.value;const cl=document.getElementById('txlist');cl.innerHTML=custTxRows();tr(cl)});
   if(q)q.addEventListener('input',()=>{ui.q=q.value;const cl=document.getElementById('clist');cl.innerHTML=custRows();tr(cl);const cnt=document.querySelector('.colhead .cnt .num');if(cnt)cnt.textContent=filtered().length});
   if(ui.tab==='premium'&&isPremium()&&ui.confetti){ui.confetti=false;confetti()}
@@ -1380,7 +1393,7 @@ function entrySheet(kind,item){
   ui.tmpCat=item?(item.cat||''):((ui.cat&&ui.cat[kind])||'');if(ui.tmpCat==='all')ui.tmpCat='';
   openSheet('<h2>'+(edit?'ویرایش ':'')+(isI?'درآمد':'هزینه')+(edit?'':' جدید')+'</h2>'
    +'<div class="f"><label for="e-title">عنوان</label><input id="e-title" value="'+esc(item?item.title:'')+'" placeholder="'+(isI?'مثلاً فروش روزانه':'مثلاً خرید میوه')+'"></div>'
-   +'<div class="two"><div class="f"><label for="e-amt">مبلغ</label><input id="e-amt" inputmode="decimal" value="'+(item?item.amt:'')+'" placeholder="0"></div>'
+   +'<div class="two"><div class="f"><label for="e-amt">مبلغ</label><input id="e-amt" inputmode="decimal" value="'+(item?String(item.amt).replace(/\B(?=(\d{3})+(?!\d))/g,','):'')+'" placeholder="0"></div>'
    +'<div class="f"><label for="e-cur">واحد پول</label>'+curSelect('e-cur',item?item.cur:ui.homeCur)+'</div></div>'
    +'<div class="f"><label>دسته‌بندی</label><div class="chips catpick" id="e-cats">'+CATS[kind].map(c=>'<button type="button" class="chip" data-act="pickcat" data-v="'+c[0]+'" aria-pressed="'+((ui.tmpCat||'')===c[0])+'">'+catIco(c[0])+c[1]+'</button>').join('')+'</div></div>'
    +'<div class="f"><label for="e-note">توضیح (اختیاری)</label><input id="e-note" value="'+esc(item?item.note:'')+'"></div>'
@@ -1489,7 +1502,7 @@ function pinRender(){
   let dots='';for(let i=0;i<4;i++)dots+='<span class="'+(i<pin.buf.length?'on':'')+'"></span>';
   let keys='';for(let n=1;n<=9;n++)keys+='<button class="k" data-act="pk" data-v="'+n+'">'+n+'</button>';
   const left=pin.mode==='unlock'?(S.settings.bio?'<button class="k sm" data-act="pkbio" aria-label="باز کردن با اثر انگشت">'+I.finger+'</button>':'<span></span>'):'<button class="k sm" data-act="pkcancel">انصراف</button>';
-  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?'دفتر حساب قفل است':'&nbsp;')+'</p><div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
+  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><div class="lkname">Smart Ledger</div><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?'دفتر حساب قفل است':'&nbsp;')+'</p><div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
    +'<div class="pad">'+keys+left+'<button class="k" data-act="pk" data-v="0">0</button><button class="k sm" data-act="pkdel" aria-label="پاک کردن"><span style="font-size:22px">⌫</span></button></div>';
   tr(L);
 }
@@ -1589,6 +1602,20 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.tagName==='INPUT'&&el.getAttribute('inputmode')==='decimal'){
+    const raw=el.value,pos=el.selectionStart==null?raw.length:el.selectionStart;
+    const before=dig(raw.slice(0,pos)).replace(/[^0-9.]/g,'').length;
+    let t=dig(raw).replace(/[^0-9.]/g,'');
+    const i=t.indexOf('.');if(i>-1)t=t.slice(0,i+1)+t.slice(i+1).replace(/\./g,'');
+    const ip=i>-1?t.slice(0,i):t,fp=i>-1?t.slice(i):'';
+    const f=ip.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')+fp;
+    if(f!==raw){
+      el.value=f;
+      let n=0,c=0;while(c<f.length&&n<before){if(/[0-9.]/.test(f[c]))n++;c++}
+      try{el.setSelectionRange(c,c)}catch(x){}
+    }
+  }
   if(e.target.id==='st'){const pv=document.getElementById('pv');if(pv)pv.textContent=fillTpl(e.target.value,sampleCust())}
 });
 /* ---------- file writers: PDF (JPEG pages) and XLSX, no libraries ---------- */
