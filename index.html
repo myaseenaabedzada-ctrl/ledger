@@ -2070,13 +2070,30 @@ async function saveFile(name,data){
     return false;
   }
 }
-async function doBackup(){
+function makeBackup(){
   const arr=backups();
   S.settings.bkCount=(S.settings.bkCount||0)+1;
   const name='daftar_backup ('+S.settings.bkCount+').json',data=backupJson();
   arr.unshift({id:uid(),name:name,at:Date.now(),data:data,cust:S.customers.length});
-  setBackups(arr.slice(0,10));S.settings.lastBackup=Date.now();save();render();toast('بک‌آپ ساخته شد');
-  await saveFile(name,data);
+  setBackups(arr.slice(0,10));S.settings.lastBackup=Date.now();save();render();
+  return {name:name,data:data};
+}
+async function doBackup(){
+  const b=makeBackup();toast('بک‌آپ ساخته شد');
+  await saveFile(b.name,b.data);
+}
+/* online backup: a web page cannot log in to Gmail, but the phone's share sheet can attach the file to a new Gmail message */
+async function emailBackup(){
+  const b=makeBackup(),em=S.settings.bkEmail||'';
+  try{
+    const f=new File([b.data],b.name,{type:'text/plain'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:'پشتیبان دفتر هوشمند',text:'پشتیبان دفتر هوشمند'+(em?' — '+em:'')});
+      toast('جیمیل را انتخاب کنید و ارسال بزنید');return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  toast('اشتراک‌گذاری در این نمایش ممکن نیست. فایل ذخیره می‌شود.');
+  await saveFile(b.name,b.data);
 }
 function bkDate(ts){const d=new Date(ts);return fmtFull(ymd(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())}
 function dbView(){
@@ -2094,9 +2111,9 @@ function dbView(){
   }else{
     const em=S.settings.bkEmail||'',ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
     const href='mailto:'+em+'?subject='+encodeURIComponent('پشتیبان دفتر حساب')+'&body='+encodeURIComponent('فایل پشتیبان را به این ایمیل پیوست کنید.');
-    h+='<div class="note">ذخیره خودکار در جیمیل نیاز به اتصال حساب گوگل دارد و در این نسخه ممکن نیست. فایل پشتیبان را ذخیره کنید و برای خودتان ایمیل کنید.</div>'
+    h+='<div class="note">با دکمهٔ زیر فایل پشتیبان ساخته می‌شود و فهرست اشتراک‌گذاری گوشی باز می‌شود. جیمیل را انتخاب کنید و در گیرنده ایمیل خودتان را بزنید و ارسال کنید.</div>'
      +'<div class="f"><label for="bk-mail">ایمیل شما</label><input id="bk-mail" class="tel" type="email" inputmode="email" value="'+esc(em)+'" placeholder="name@gmail.com"></div>'
-     +'<div class="stack"><button class="btn" data-act="mkbackup">'+I.db+'ساخت و ذخیره فایل پشتیبان</button>'
+     +'<div class="stack"><button class="btn" data-act="mailbackup">'+I.share+'ارسال بک‌آپ به جیمیل</button><button class="btn alt" data-act="mkbackup">'+I.db+'فقط ذخیره فایل پشتیبان</button>'
      +(ok?'<a class="btn alt" href="'+esc(href)+'" target="_blank" rel="noopener">'+I.share+'باز کردن ایمیل</a><button class="btn alt" data-act="copymail">کپی آدرس ایمیل</button>':'')+'</div>';
   }
   return h+'</div>';
@@ -2153,6 +2170,7 @@ function run(a,d,t){
     case 'bkcopy':{const b=backups().find(x=>x.id===d.id);if(b)copyText(b.data,'پشتیبان کپی شد');break}
     case 'bkrestore':{const b=backups().find(x=>x.id===d.id);if(b)restoreFrom(b.data);break}
     case 'bkdel':setBackups(backups().filter(x=>x.id!==d.id));closeSheet();render();toast('حذف شد');break;
+    case 'mailbackup':emailBackup();break;
     case 'copymail':copyText(S.settings.bkEmail,'کپی شد');break;
     case 'reppdf':exportPdf(false);break;
     case 'repprint':exportPdf(true);break;
