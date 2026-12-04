@@ -2087,7 +2087,7 @@ async function doBackup(){
 async function emailBackup(){
   const b=makeBackup(),em=S.settings.bkEmail||'';
   const ttl='پشتیبان دفتر هوشمند',txt=ttl+(em?' — '+em:'');
-  const vars=[[b.name,'application/json'],[b.name,'text/plain'],[b.name.replace(/\.json$/,'.txt'),'text/plain']];
+  const vars=[[b.name.replace(/\.json$/,'.txt'),'text/plain']];
   let err='';
   for(const v of vars){
     try{
