@@ -3,6 +3,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Smart Ledger">
 <style>html,body{margin:0;height:100%}</style></head><body>
+
 <title>Smart Ledger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2085,14 +2086,19 @@ async function doBackup(){
 /* online backup: a web page cannot log in to Gmail, but the phone's share sheet can attach the file to a new Gmail message */
 async function emailBackup(){
   const b=makeBackup(),em=S.settings.bkEmail||'';
-  try{
-    const f=new File([b.data],b.name,{type:'text/plain'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){
-      await navigator.share({files:[f],title:'پشتیبان دفتر هوشمند',text:'پشتیبان دفتر هوشمند'+(em?' — '+em:'')});
+  const ttl='پشتیبان دفتر هوشمند',txt=ttl+(em?' — '+em:'');
+  const vars=[[b.name,'application/json'],[b.name,'text/plain'],[b.name.replace(/\.json$/,'.txt'),'text/plain']];
+  let err='';
+  for(const v of vars){
+    try{
+      const f=new File([b.data],v[0],{type:v[1]});
+      if(navigator.canShare&&!navigator.canShare({files:[f]}))continue;
+      if(!navigator.share)break;
+      await navigator.share({files:[f],title:ttl,text:txt});
       toast('جیمیل را انتخاب کنید و ارسال بزنید');return;
-    }
-  }catch(e){if(e&&e.name==='AbortError')return}
-  toast('اشتراک‌گذاری در این نمایش ممکن نیست. فایل ذخیره می‌شود.');
+    }catch(e){if(e&&e.name==='AbortError')return;err=(e&&e.name)||'err'}
+  }
+  toast('اشتراک‌گذاری ممکن نشد'+(err?' ('+err+')':'')+'. فایل ذخیره می‌شود.');
   await saveFile(b.name,b.data);
 }
 function bkDate(ts){const d=new Date(ts);return fmtFull(ymd(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())}
@@ -2362,7 +2368,6 @@ applyLang();applyTheme();render();
 {let un=false;try{un=sessionStorage.getItem('sl-unl')==='1'}catch(e){}if(S.settings.pinHash&&!un)showPin('unlock')}
 })();
 </script>
-
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}</script>
 </body></html>
