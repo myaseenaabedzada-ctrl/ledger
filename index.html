@@ -2100,6 +2100,7 @@ async function emailBackup(){
   }
   toast('اشتراک‌گذاری ممکن نشد'+(err?' ('+err+')':'')+'. فایل ذخیره می‌شود.');
   await saveFile(b.name,b.data);
+  if(em){setTimeout(()=>{toast('جیمیل باز می‌شود؛ فایل ذخیره‌شده را با گیره ضمیمه کنید');location.href='mailto:'+em+'?subject='+encodeURIComponent('پشتیبان دفتر هوشمند')+'&body='+encodeURIComponent('فایل پشتیبان را به این ایمیل پیوست کنید.')},900)}
 }
 function bkDate(ts){const d=new Date(ts);return fmtFull(ymd(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())}
 function dbView(){
