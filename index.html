@@ -1529,7 +1529,7 @@ function pkPress(d){
 function pinDone(){
   const b=pin.buf;pin.busy=false;
   if(pin.mode==='unlock'||pin.mode==='verify'){
-    if(hp(b)===S.settings.pinHash){const nx=pin.next;closePin();if(nx)nx()}
+    if(hp(b)===S.settings.pinHash){const nx=pin.next,md=pin.mode;closePin();if(md==='unlock'){try{sessionStorage.setItem('sl-unl','1')}catch(e){}}if(nx)nx()}
     else{pin.buf='';pin.msg='پین‌کد اشتباه است';pinRender()}
   }else if(pin.mode==='new'){
     if(pin.stage===1){pin.first=b;pin.buf='';pin.stage=2;pinRender()}
@@ -1553,7 +1553,7 @@ async function bioRegister(){
 async function bioAuth(){
   try{
     const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(S.settings.bio)}],userVerification:'required',timeout:60000}});
-    if(r)closePin();
+    if(r){const md=pin.mode;closePin();if(md==='unlock'){try{sessionStorage.setItem('sl-unl','1')}catch(x){}}}
   }catch(e){pin.msg='تأیید بایومتریک انجام نشد';pinRender()}
 }
 
@@ -2265,7 +2265,7 @@ function run(a,d,t){
     case 'clearall':confirmSheet('همه اطلاعات پاک شود؟','doclear');break;
     case 'doclear':S.customers=[];S.income=[];S.expense=[];save();closeSheet();render();toast('همه اطلاعات پاک شد');break;
     case 'logout':confirmSheet('از برنامه خارج می‌شوید؟','dologout','','اطلاعات روی این دستگاه می‌ماند.');break;
-    case 'dologout':closeSheet();ui.tab='home';render();if(S.settings.pinHash)showPin('unlock');else toast('خارج شدید');break;
+    case 'dologout':closeSheet();ui.tab='home';render();try{sessionStorage.removeItem('sl-unl')}catch(e){}if(S.settings.pinHash)showPin('unlock');else toast('خارج شدید');break;
     case 'addinc':entrySheet('income');break;
     case 'addexp':entrySheet('expense');break;
     case 'edit':entrySheet(d.kind,(d.kind==='income'?S.income:S.expense).find(x=>x.id===d.id));break;
@@ -2341,7 +2341,7 @@ document.addEventListener('keydown',e=>{
 });
 
 applyLang();applyTheme();render();
-if(S.settings.pinHash)showPin('unlock');
+{let un=false;try{un=sessionStorage.getItem('sl-unl')==='1'}catch(e){}if(S.settings.pinHash&&!un)showPin('unlock')}
 })();
 </script>
 
