@@ -138,6 +138,12 @@ main.pg{padding:0 0 40px}
 .fsheet .btn{border-radius:999px;height:62px;font-size:18px;font-weight:700}
 .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.chip .csym{font-weight:700}.chip svg{width:20px;height:20px;flex:none}.cnt{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}.cnt svg{display:inline-block}
 .fsheet .chip{background:rgba(127,127,127,.16)}.fsheet .chip[aria-pressed=true]{background:var(--brand-soft)}
+.gacc,.gf{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--surface);margin-bottom:12px}
+.gacc .mid,.gf .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.gacc .mid b,.gf .mid b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gacc .mid span,.gf .mid span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}.gf .mid span{white-space:normal}.colhead span{white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.gav{width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--brand-soft);display:grid;place-items:center;flex:none;font-size:22px}.gav img{width:100%;height:100%;object-fit:cover}
+.gout{background:none;border:0;color:var(--brand);font:inherit;padding:8px}
+.btn.gnew{background:#4caf50;color:#fff;height:58px;border-radius:20px;width:100%}
+.gfi{width:46px;height:46px;display:grid;place-items:center;color:var(--muted);flex:none}.gfi svg{width:34px;height:34px}
 .fab{position:absolute;inset-inline-start:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--brand);color:var(--on-brand);border-radius:18px;padding:0 20px;height:54px;display:flex;align-items:center;gap:10px;font-weight:600;box-shadow:var(--shadow);z-index:5}
 .tabs{position:absolute;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:6}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:12.5px;padding:2px 0;min-width:0}
@@ -2162,6 +2168,101 @@ async function emailBackup(){
   if(em){setTimeout(()=>{toast('جیمیل باز می‌شود؛ فایل ذخیره‌شده را با گیره ضمیمه کنید');location.href='mailto:'+em+'?subject='+encodeURIComponent('پشتیبان دفتر هوشمند')+'&body='+encodeURIComponent('فایل پشتیبان را به این ایمیل پیوست کنید.')},900)}
 }
 function bkDate(ts){const d=new Date(ts);return fmtFull(ymd(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())}
+
+/* ---- Google Drive backup ---- */
+const G_DEFAULT_CID='';
+const G_SCOPE='https://www.googleapis.com/auth/drive.file openid email profile';
+let gTok=null,gExp=0,gFiles=null,gBusy=false;
+function gCid(){return ((S.settings.gcid||G_DEFAULT_CID)||'').trim()}
+function gLoad(){return new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>res();sc.onerror=()=>rej(new Error('برای اتصال به گوگل اینترنت لازم است'));document.head.appendChild(sc);
+})}
+function gAuth(interactive){return new Promise(async(res,rej)=>{
+  if(gTok&&Date.now()<gExp-60000)return res(gTok);
+  try{await gLoad()}catch(e){return rej(e)}
+  try{
+    const c=google.accounts.oauth2.initTokenClient({client_id:gCid(),scope:G_SCOPE,
+      callback:r=>{if(r.error)return rej(new Error(r.error==='access_denied'?'دسترسی داده نشد':r.error));gTok=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;res(gTok)},
+      error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'پنجره ورود بسته شد':'ورود به گوگل ممکن نشد (آدرس برنامه یا Client ID را بررسی کنید)'))});
+    c.requestAccessToken({prompt:interactive?'select_account':''});
+  }catch(e){rej(new Error('ورود به گوگل ممکن نشد'))}
+})}
+async function gApi(url,opt){
+  const t=await gAuth(false);opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+  const r=await fetch(url,opt);
+  if(r.status===401){gTok=null;throw new Error('نشست گوگل تمام شد؛ دوباره وارد شوید')}
+  if(!r.ok)throw new Error('خطای گوگل درایو ('+r.status+')');
+  return r;
+}
+async function gRefresh(){
+  if(gBusy)return;gBusy=true;
+  try{
+    const q=encodeURIComponent("name contains 'daftar_backup' and trashed=false");
+    const r=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=createdTime%20desc&pageSize=50&fields=files(id,name,size,createdTime)');
+    gFiles=(await r.json()).files||[];
+  }catch(e){gFiles=gFiles||[];toast(e.message)}
+  gBusy=false;render();
+}
+async function gSignIn(){
+  if(!gCid()){toast('ابتدا Client ID را وارد کنید');return}
+  try{
+    await gAuth(true);
+    const r=await gApi('https://www.googleapis.com/oauth2/v3/userinfo');const u=await r.json();
+    S.settings.g={email:u.email||'',name:u.name||u.email||'',pic:u.picture||''};save();gFiles=null;render();toast('به حساب گوگل وصل شد');
+  }catch(e){toast(e.message)}
+}
+function gSignOut(){
+  try{if(gTok&&window.google)google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}
+  gTok=null;gFiles=null;delete S.settings.g;save();render();
+}
+async function gNewBackup(){
+  if(gBusy)return;gBusy=true;render();
+  try{
+    const b=makeBackup(),n=new Date(),nm='daftar_backup_'+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate())+'_'+pad(n.getHours())+pad(n.getMinutes())+'.json';
+    const bd='dh'+Math.random().toString(36).slice(2),meta=JSON.stringify({name:nm,mimeType:'application/json'});
+    const body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+b.data+'\r\n--'+bd+'--';
+    await gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body});
+    toast('بک‌آپ در Google Drive ذخیره شد');
+  }catch(e){toast(e.message)}
+  gBusy=false;gFiles=null;render();
+}
+function gFileSheet(id){
+  const f=(gFiles||[]).find(x=>x.id===id);if(!f)return;
+  openSheet('<h2 style="direction:ltr;text-align:left">'+esc(f.name)+'</h2><p class="sub">'+bkDate(Date.parse(f.createdTime))+'</p><div class="stack"><button class="btn" data-act="gfrestore" data-id="'+id+'">'+I.down+'بازیابی این نسخه</button><button class="btn red" data-act="gfdel" data-id="'+id+'">'+I.trash+'حذف از Google Drive</button></div>');
+}
+async function gRestoreFile(id){
+  closeSheet();
+  askConfirm('بازیابی از Google Drive','اطلاعات فعلی با این نسخه جایگزین می‌شود.',async()=>{
+    try{const r=await gApi('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media');restoreFrom(await r.text())}catch(e){toast(e.message)}
+  });
+}
+async function gDeleteFile(id){
+  closeSheet();
+  askConfirm('حذف این نسخه؟','فایل از Google Drive پاک می‌شود.',async()=>{
+    try{await gApi('https://www.googleapis.com/drive/v3/files/'+id,{method:'DELETE'});gFiles=null;render();toast('حذف شد')}catch(e){toast(e.message)}
+  });
+}
+function gOnline(){
+  const g=S.settings.g,cid=gCid();
+  if(!cid){
+    return '<div class="note">برای ذخیره خودکار در Google Drive یک بار «Client ID» گوگل را وارد کنید.</div>'
+     +'<div class="f"><label for="g-cid">Google Client ID</label><input id="g-cid" class="tel" dir="ltr" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div>'
+     +'<button class="btn" data-act="gsavecid" style="margin-bottom:12px">ذخیره</button>'
+     +'<details class="tut"><summary><span>راهنمای ساخت Client ID</span></summary><ol class="steps" style="padding-inline-start:20px;line-height:2"><li>در Chrome به console.cloud.google.com بروید و یک پروژه بسازید.</li><li>APIs &amp; Services ← Library ← «Google Drive API» را Enable کنید.</li><li>OAuth consent screen: نوع External، نام برنامه و ایمیل خودتان را بنویسید و Publish کنید.</li><li>Credentials ← Create credentials ← OAuth client ID ← نوع Web application.</li><li>در Authorized JavaScript origins این را بزنید:<br><span dir="ltr">https://myaseenaabedzada-ctrl.github.io</span></li><li>Client ID ساخته‌شده را در بالا بچسبانید.</li></ol></details>';
+  }
+  if(!g){
+    return '<div class="note">با ورود به حساب گوگل، بک‌آپ‌ها در Google Drive خودتان ذخیره می‌شوند و هر وقت خواستید بازیابی می‌کنید.</div>'
+     +'<button class="btn big" data-act="gsign">'+I.cloud+'ورود با حساب گوگل</button><div style="height:12px"></div>';
+  }
+  if(gFiles===null&&!gBusy)setTimeout(gRefresh,0);
+  const list=gFiles||[];
+  return '<div class="gacc"><span class="gav">'+(g.pic?'<img alt="" referrerpolicy="no-referrer" src="'+esc(g.pic)+'">':'<b>'+esc((g.name||'G')[0])+'</b>')+'</span><div class="mid"><b dir="ltr">'+esc(g.name)+'</b><span dir="ltr">'+esc(g.email)+'</span></div><button class="gout" data-act="gsignout">خروج</button></div>'
+   +'<button class="btn gnew" data-act="gnew"'+(gBusy?' disabled':'')+'>'+I.db+(gBusy?'در حال انجام…':'بک‌آپ‌گیری جدید')+'</button>'
+   +'<div class="colhead" style="display:flex;justify-content:space-between;margin:16px 2px 8px"><b>نسخه‌های بک‌آپ شما</b><span class="num" style="color:var(--muted)">'+list.length+' '+I.cloud+'</span></div>'
+   +(list.length?list.map(f=>'<div class="gf"><span class="gfi">'+I.db+'</span><div class="mid"><b dir="ltr">'+esc(f.name)+'</b><span class="num">'+bkDate(Date.parse(f.createdTime))+' • '+(Math.max(1,Math.round((+f.size||0)/102.4)/10))+'KB</span></div><button class="iconbtn" data-act="gfopen" data-id="'+f.id+'" aria-label="گزینه‌ها">'+I.dots+'</button></div>').join(''):'<div class="empty">'+(gBusy?'در حال بارگذاری…':'هنوز بک‌آپی در Google Drive نیست.')+'</div>')
+   +'<div style="height:10px"></div>';
+}
 function dbView(){
   const off=ui.dbTab!=='online';
   let h='<div class="pgbody"><div class="seg" role="tablist"><button role="tab" aria-selected="'+off+'" data-act="dbtab" data-v="offline">'+I.phone+'آفلاین</button><button role="tab" aria-selected="'+!off+'" data-act="dbtab" data-v="online">'+I.cloud+'آنلاین</button></div>';
@@ -2177,10 +2278,10 @@ function dbView(){
   }else{
     const em=S.settings.bkEmail||'',ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
     const href='mailto:'+em+'?subject='+encodeURIComponent('پشتیبان دفتر حساب')+'&body='+encodeURIComponent('فایل پشتیبان را به این ایمیل پیوست کنید.');
-    h+='<div class="note">با دکمهٔ زیر فایل پشتیبان ساخته می‌شود و فهرست اشتراک‌گذاری گوشی باز می‌شود. جیمیل را انتخاب کنید و در گیرنده ایمیل خودتان را بزنید و ارسال کنید.</div>'
+    h+=gOnline()+'<details class="tut"><summary><span>ارسال با ایمیل</span></summary><div class="note">با دکمهٔ زیر فایل پشتیبان ساخته می‌شود و فهرست اشتراک‌گذاری گوشی باز می‌شود. جیمیل را انتخاب کنید و در گیرنده ایمیل خودتان را بزنید و ارسال کنید.</div>'
      +'<div class="f"><label for="bk-mail">ایمیل شما</label><input id="bk-mail" class="tel" type="email" inputmode="email" value="'+esc(em)+'" placeholder="name@gmail.com"></div>'
      +'<div class="stack"><button class="btn" data-act="mailbackup">'+I.share+'ارسال بک‌آپ به جیمیل</button><button class="btn alt" data-act="mkbackup">'+I.db+'فقط ذخیره فایل پشتیبان</button>'
-     +(ok?'<a class="btn alt" href="'+esc(href)+'" target="_blank" rel="noopener">'+I.share+'باز کردن ایمیل</a><button class="btn alt" data-act="copymail">کپی آدرس ایمیل</button>':'')+'</div>';
+     +(ok?'<a class="btn alt" href="'+esc(href)+'" target="_blank" rel="noopener">'+I.share+'باز کردن ایمیل</a><button class="btn alt" data-act="copymail">کپی آدرس ایمیل</button>':'')+'</div></details>';
   }
   return h+'</div>';
 }
@@ -2237,6 +2338,13 @@ function run(a,d,t){
     case 'bkrestore':{const b=backups().find(x=>x.id===d.id);if(b)restoreFrom(b.data);break}
     case 'bkdel':setBackups(backups().filter(x=>x.id!==d.id));closeSheet();render();toast('حذف شد');break;
     case 'mailbackup':emailBackup();break;
+    case 'gsign':gSignIn();break;
+    case 'gsignout':askConfirm('خروج از حساب گوگل؟','بک‌آپ‌های Google Drive پاک نمی‌شوند.',gSignOut);break;
+    case 'gnew':gNewBackup();break;
+    case 'gfopen':gFileSheet(d.id);break;
+    case 'gfrestore':gRestoreFile(d.id);break;
+    case 'gfdel':gDeleteFile(d.id);break;
+    case 'gsavecid':{const v=(document.getElementById('g-cid')||{}).value||'';if(!/\.apps\.googleusercontent\.com$/.test(v.trim())){toast('Client ID درست نیست');break}S.settings.gcid=v.trim();save();render();break}
     case 'copymail':copyText(S.settings.bkEmail,'کپی شد');break;
     case 'reppdf':exportPdf(false);break;
     case 'repprint':exportPdf(true);break;
