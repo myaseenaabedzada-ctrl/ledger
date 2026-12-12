@@ -499,6 +499,16 @@ main .row,.swr,.tile,.chart,.panel .set{box-shadow:var(--nm),var(--hl)}
 .av,.sico,.chip{box-shadow:var(--nm-s),var(--hl)}
 .chip[aria-pressed="true"]{box-shadow:var(--nm-in)}
 .dates input{border:0;border-radius:18px;box-shadow:var(--nm-in)}
+/* ===== embossed header text/logo & splash ===== */
+.top .brand .logo,.top .logo.wl{filter:drop-shadow(3px 4px 4px rgba(0,0,0,.35)) drop-shadow(-2px -2px 2px rgba(255,255,255,.45))}
+:root[data-theme="dark"] .brand .logo.wl{filter:brightness(0) drop-shadow(3px 4px 4px rgba(0,0,0,.35)) drop-shadow(-2px -2px 2px rgba(255,255,255,.35))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .logo.wl{filter:brightness(0) drop-shadow(3px 4px 4px rgba(0,0,0,.35)) drop-shadow(-2px -2px 2px rgba(255,255,255,.35))}}
+.bname b,.bname span,.who,.hello,.top h1,.top .ttl,.pinfo b,.pinfo span{text-shadow:2px 3px 4px rgba(0,0,0,.28),-1px -1px 1px rgba(255,255,255,.4)}
+.top .bal-h svg,.bal-v,.bal-h,.stat b,.stat small{filter:drop-shadow(2px 3px 3px rgba(0,0,0,.28)) drop-shadow(-1px -1px 1px rgba(255,255,255,.3))}
+.top .pav,.top .avbtn{box-shadow:5px 6px 12px rgba(0,0,0,.35),-3px -3px 8px rgba(255,255,255,.25),inset 1px 1px 2px rgba(255,255,255,.3)}
+.splash img{filter:drop-shadow(5px 7px 6px rgba(0,0,0,.35)) drop-shadow(-3px -3px 3px rgba(255,255,255,.25))}
+.splash .sn,.splash .pw,.splash .pb,.splash div,.splash span,.splash b{text-shadow:3px 4px 5px rgba(0,0,0,.35),-1px -1px 2px rgba(255,255,255,.3)}
+.bal .iconbtn.sq{background:var(--on-hero);color:var(--hero-card);border-radius:14px;box-shadow:4px 5px 10px rgba(0,0,0,.3),-2px -2px 6px rgba(255,255,255,.25)}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="fa">
