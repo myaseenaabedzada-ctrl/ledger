@@ -509,6 +509,29 @@ main .row,.swr,.tile,.chart,.panel .set{box-shadow:var(--nm),var(--hl)}
 .splash img{filter:drop-shadow(5px 7px 6px rgba(0,0,0,.35)) drop-shadow(-3px -3px 3px rgba(255,255,255,.25))}
 .splash .sn,.splash .pw,.splash .pb,.splash div,.splash span,.splash b{text-shadow:3px 4px 5px rgba(0,0,0,.35),-1px -1px 2px rgba(255,255,255,.3)}
 .bal .iconbtn.sq{background:var(--on-hero);color:var(--hero-card);border-radius:14px;box-shadow:4px 5px 10px rgba(0,0,0,.3),-2px -2px 6px rgba(255,255,255,.25)}
+/* ===== calm pass: remove white halos/edges, soften shadows on hero, logo, text ===== */
+.fab,.fab.sq{box-shadow:0 8px 18px rgba(29,106,99,.32)}
+.top{box-shadow:0 12px 26px rgba(0,0,0,.22)}
+.bal{box-shadow:0 12px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10)}
+.bal .iconbtn.sq{box-shadow:0 4px 10px rgba(0,0,0,.25);border-radius:14px}
+.iconbtn,.avbtn,.top .pav,.top .avbtn{box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.fbtn{box-shadow:0 4px 10px rgba(0,0,0,.28)}
+.stat .dot,.rnav button{box-shadow:0 3px 8px rgba(0,0,0,.22)}
+.rnav{box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+.bal-h svg,.bal .iconbtn{box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.top .brand .logo,.top .logo.wl{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+:root[data-theme="dark"] .brand .logo.wl{filter:brightness(0) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .logo.wl{filter:brightness(0) drop-shadow(0 2px 3px rgba(0,0,0,.25))}}
+.bname b,.bname span,.who,.hello,.top h1,.top .ttl,.pinfo b,.pinfo span{text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.top .bal-h svg,.bal-v,.bal-h,.stat b,.stat small{filter:none;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.splash img{filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
+.splash .sn,.splash .pw,.splash .pb,.splash div,.splash span,.splash b{text-shadow:0 2px 4px rgba(0,0,0,.28)}
+.bal .iconbtn.sq{background:transparent;color:rgba(var(--ov),.24);box-shadow:none;border-radius:0}
+.bal .iconbtn.sq svg{width:44px;height:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.bal .iconbtn.sq{background:transparent;color:#fff;box-shadow:none;border-radius:0;width:44px;height:44px;padding:0}
+.bal .iconbtn.sq svg{width:44px;height:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.bal .iconbtn.sq{background:var(--on-hero);color:var(--hero-card);border-radius:16px;width:44px;height:44px;padding:0;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.bal .iconbtn.sq svg{width:32px;height:32px;filter:none}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="fa">
