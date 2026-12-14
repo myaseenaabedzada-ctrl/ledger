@@ -1,5 +1,5 @@
-const CACHE='smart-ledger-v7';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./privacy.html'];
+const CACHE='smart-ledger-v8';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192-v8.png','./icon-512-v8.png','./maskable-512-v8.png','./privacy.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Cache first (instant open); refresh the cache in the background for the next launch.

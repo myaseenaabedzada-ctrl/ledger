@@ -1,6 +1,6 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Smart Ledger</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1316">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192-v8.png"><link rel="apple-touch-icon" href="apple-touch-icon-v8.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Smart Ledger">
 <style>html,body{margin:0;height:100%}</style></head><body>
 
@@ -830,6 +830,7 @@ const I={
   coins:ic('<circle cx="9" cy="9" r="5.5"/><circle cx="15.5" cy="15.5" r="5.5"/><path d="M9 7v4M15.5 13.5v4"/>'),
   lock:ic('<rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M8.5 15h.01M12 15h.01M15.5 15h.01" stroke-width="2.2"/>'),
   wa:ic('<path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/><path d="M9.2 8.6c.3 3.1 2.6 5.5 5.9 6.4l1.2-1.4-2-1-.8.9c-.9-.4-1.7-1.2-2.2-2l.8-.8-1-2.1Z" stroke-width="1.5"/>'),
+  face:ic('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1.5M15 10v1.5M12 10v4h-1M9 16c1.7 1.3 4.3 1.3 6 0"/>'),
   finger:ic('<path d="M6 11a6 6 0 0 1 12 0v2M9 20c.6-1.4 1-3 1-5v-4a2 2 0 0 1 4 0v4c0 2 .4 3.6 1 5M5.5 15c.3-1.2.5-2.5.5-4M18 15.5c0 1.6.2 2.8.6 4M12 15c0 2 .3 3.7.8 5"/>'),
   brush:ic(GEAR+'<path d="M10 14l5-5a1.4 1.4 0 0 1 2 2l-5 5-2.6.6z"/>'),
   cal:ic('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" stroke-width="2"/>'),
@@ -1376,7 +1377,8 @@ function setRows(){
     ['lang',I.globe,'زبان','English · فارسی · پښتو'],
     ['cur',I.coins,'واحد پولی','انتخاب واحد پولی'],
     ['pin',I.lock,'پین‌کد','تغییر پین‌کد',!!s.pinHash],
-    ['bio',I.finger,'قفل اثر انگشت / چهره','باز کردن با اثر انگشت یا قفل چهرهٔ گوشی',!!s.bio],
+    ['bio',I.finger,'قفل اثر انگشت','باز کردن برنامه با اثر انگشت',!!s.bio],
+    ['face',I.face,'قفل چهره','باز کردن برنامه با تشخیص چهره',!!s.face],
     ['personal',I.brush,'شخصی‌سازی دفتر حساب','دفتر حساب‌تان را شخصی‌سازی کنید'],
     ['db',I.db,'پایگاه اطلاعات','بک‌آپ‌گیری و بازیابی اطلاعات'],
     ['prem',I.crown,'پریمیوم',isPremium()?'پریمیوم فعال است':'فعال نمودن پریمیوم'],
@@ -1822,12 +1824,12 @@ function pinRender(){
   const title=pin.mode==='new'?(pin.stage===1?'پین‌کد جدید را وارد کنید':'پین‌کد را دوباره وارد کنید'):'پین‌کد را وارد کنید';
   let dots='';for(let i=0;i<4;i++)dots+='<span class="'+(i<pin.buf.length?'on':'')+'"></span>';
   let keys='';for(let n=1;n<=9;n++)keys+='<button class="k" data-act="pk" data-v="'+n+'">'+n+'</button>';
-  const left=pin.mode==='unlock'?(S.settings.bio?'<button class="k sm" data-act="pkbio" aria-label="باز کردن با اثر انگشت">'+I.finger+'</button>':'<span></span>'):'<button class="k sm" data-act="pkcancel">انصراف</button>';
-  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><div class="lkname">Smart Ledger</div><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?'دفتر حساب قفل است':'&nbsp;')+'</p>'+(pin.mode==='unlock'&&S.settings.bio?'<button class="btn alt" data-act="pkbio" style="width:auto;padding:0 22px;margin:-6px 0 14px;min-height:46px">'+I.finger+'اثر انگشت / چهره</button>':'')+'<div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
+  const left=pin.mode==='unlock'?((S.settings.bio||S.settings.face)?'<button class="k sm" data-act="pkbio" aria-label="باز کردن با اثر انگشت">'+I.finger+'</button>':'<span></span>'):'<button class="k sm" data-act="pkcancel">انصراف</button>';
+  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><div class="lkname">Smart Ledger</div><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?'دفتر حساب قفل است':'&nbsp;')+'</p>'+(pin.mode==='unlock'&&(S.settings.bio||S.settings.face)?'<button class="btn alt" data-act="pkbio" style="width:auto;padding:0 22px;margin:-6px 0 14px;min-height:46px">'+I.finger+'اثر انگشت / چهره</button>':'')+'<div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
    +'<div class="pad">'+keys+left+'<button class="k" data-act="pk" data-v="0">0</button><button class="k sm" data-act="pkdel" aria-label="پاک کردن"><span style="font-size:22px">⌫</span></button></div>';
   tr(L);
 }
-function showPin(mode,next){pin={mode:mode,buf:'',first:'',stage:1,msg:'',next:next||null,busy:false};pinRender();if(mode==='unlock'&&S.settings.bio)setTimeout(bioAuth,450)}
+function showPin(mode,next){pin={mode:mode,buf:'',first:'',stage:1,msg:'',next:next||null,busy:false};pinRender();if(mode==='unlock'&&(S.settings.bio||S.settings.face))setTimeout(bioAuth,450)}
 function closePin(){document.getElementById('lock').innerHTML='';pin.mode=''}
 function pkPress(d){
   if(!pin.mode||pin.busy||pin.buf.length>=4)return;
@@ -1847,7 +1849,7 @@ function pinDone(){
 }
 const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
 const unb64=s=>{const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
-async function bioRegister(){
+async function bioRegister(key){key=key||'bio';
   try{
     if(!window.PublicKeyCredential||!navigator.credentials)throw new Error('x');
     const cred=await navigator.credentials.create({publicKey:{
@@ -1855,13 +1857,13 @@ async function bioRegister(){
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:S.profile.name||'user'},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
-    S.settings.bio=b64(cred.rawId);save();render();toast('قفل اثر انگشت / چهره فعال شد');
+    S.settings[key]=b64(cred.rawId);save();render();toast(key==='face'?'قفل چهره فعال شد':'قفل اثر انگشت فعال شد');
   }catch(e){toast('اثر انگشت/چهره در این صفحه فعال نشد ('+(e&&e.name?e.name:'x')+'). مرورگر داخل Claude اجازه آن را نمی‌دهد؛ از پین‌کد استفاده کنید.')}
 }
 async function bioAuth(){
   if(pin.mode!=='unlock')return;
   try{
-    const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(S.settings.bio)}],userVerification:'required',timeout:60000}});
+    const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[S.settings.bio,S.settings.face].filter(Boolean).map(x=>({type:'public-key',id:unb64(x)})),userVerification:'required',timeout:60000}});
     if(r){const md=pin.mode;closePin();if(md==='unlock'){try{sessionStorage.setItem('sl-unl','1')}catch(x){}afterOpen()}}
   }catch(e){pin.msg='تأیید بایومتریک انجام نشد';pinRender()}
 }
@@ -2633,7 +2635,12 @@ function run(a,d,t){
         case 'bio':
           if(S.settings.bio){guard(()=>{S.settings.bio='';save();render();toast('قفل بایومتریک غیرفعال شد')},false,'bio')}
           else if(!S.settings.pinHash)toast('ابتدا پین‌کد را فعال کنید');
-          else bioRegister();
+          else bioRegister('bio');
+          break;
+        case 'face':
+          if(S.settings.face){guard(()=>{S.settings.face='';save();render();toast('قفل چهره غیرفعال شد')},false,'face')}
+          else if(!S.settings.pinHash)toast('ابتدا پین‌کد را فعال کنید');
+          else bioRegister('face');
           break;
         case 'personal':ui.tab='personal';render();break;
         case 'db':ui.tab='db';render();break;
@@ -2705,7 +2712,7 @@ function run(a,d,t){
       if(on&&cnt<=1)break;
       S.settings.cur[d.v]=!on;save();fixCur();curSheet();render();break}
     case 'pinchange':closeSheet();showPin('verify',()=>showPin('new'));break;
-    case 'pinoff':closeSheet();showPin('verify',()=>{S.settings.pinHash='';S.settings.bio='';save();render();toast('پین‌کد غیرفعال شد')});break;
+    case 'pinoff':closeSheet();showPin('verify',()=>{S.settings.pinHash='';S.settings.bio='';S.settings.face='';save();render();toast('پین‌کد غیرفعال شد')});break;
     case 'pk':pkPress(d.v);break;
     case 'pkdel':if(!pin.busy){pin.buf=pin.buf.slice(0,-1);pinRender()}break;
     case 'pkcancel':closePin();break;
