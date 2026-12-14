@@ -544,6 +544,7 @@ main .row,.swr,.tile,.chart,.panel .set{box-shadow:var(--nm),var(--hl)}
 .bal-h svg,.bal .iconbtn svg,.iconbtn svg{box-shadow:none!important;filter:none!important;text-shadow:none}
 .splash img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:176px}
 .splash .sn{position:absolute;left:0;right:0;top:calc(50% + 66px);margin:0;text-align:center}
+button.rec{background:#c0392b!important;color:#fff!important;animation:vp 1.2s infinite}@keyframes vp{50%{opacity:.7}}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="fa">
@@ -1629,10 +1630,61 @@ function amtOf(id){const n=parseFloat(dig(document.getElementById(id).value));re
 function setErr(m){const e=document.getElementById('err');if(e){e.textContent=m;tr(e)}}
 const optRow=(act,v,label,on)=>'<button class="opt" role="radio" aria-checked="'+(!!on)+'" data-act="'+act+'" data-v="'+v+'"><span>'+label+'</span><span class="rad"></span></button>';
 
+
+const MIC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:8px"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const micBtn=m=>'<button type="button" class="btn alt" data-act="voice" data-m="'+m+'" id="vbtn" style="margin-bottom:12px">'+MIC+'با صدا بگویید</button>';
+const NW={'صفر':0,'یک':1,'یه':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'پونزده':15,'شانزده':16,'شونزده':16,'هفده':17,'هجده':18,'هژده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'یکصد':100,'دویست':200,'دوصد':200,'دو صد':200,'سیصد':300,'چهارصد':400,'پانصد':500,'پانسد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900};
+const NM={'هزار':1e3,'میلیون':1e6,'ملیون':1e6,'میلیارد':1e9};
+function parseSpoken(txt){
+  const t=String(txt||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬،](?=\d{3})/g,'$1');
+  const tk=t.split(/\s+/).filter(Boolean);let best=null,i=0;
+  while(i<tk.length){
+    const isN=w=>/^\d+(\.\d+)?$/.test(w)||w in NW||w==='صد'||w in NM;
+    if(!isN(tk[i])){i++;continue}
+    let j=i,total=0,cur=0,used=false;
+    while(j<tk.length){
+      const w=tk[j];
+      if(/^\d+(\.\d+)?$/.test(w)){cur+=parseFloat(w);used=true}
+      else if(w in NW){cur+=NW[w];used=true}
+      else if(w==='صد'){cur=(cur||1)*100;used=true}
+      else if(w in NM){total+=(cur||1)*NM[w];cur=0;used=true}
+      else if(w==='و'&&j+1<tk.length&&isN(tk[j+1])&&used){}
+      else break;
+      j++;
+    }
+    if(used){best={v:total+cur,a:i,b:j};break}
+    i=j+1;
+  }
+  if(!best)return{amt:NaN,rest:t.trim()};
+  const rest=tk.slice(0,best.a).concat(tk.slice(best.b));
+  return{amt:best.v,rest:rest.join(' ').replace(/^(و\s+)+|(\s+و)+$/g,'').trim()};
+}
+function voiceStart(m){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('vbtn');
+  if(!SR){toast('این دستگاه تشخیص صدا را پشتیبانی نمی‌کند');return}
+  if(ui.rec){try{ui.rec.stop()}catch(e){}return}
+  const r=new SR();ui.rec=r;r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;
+  const set=h=>{if(btn)btn.innerHTML=h};
+  set(MIC+'در حال گوش دادن… (دوباره بزنید برای توقف)');if(btn)btn.classList.add('rec');
+  r.onresult=ev=>{
+    const txt=ev.results[0][0].transcript,p=parseSpoken(txt);let rest=p.rest;
+    const ck=Object.keys(CUR).find(k=>{const nm=CUR[k].name;return rest.indexOf(nm)>-1||(k==='USD'&&/دلار/.test(rest))});
+    if(ck){rest=rest.replace(CUR[ck].name,'').replace('دلار','').trim();const sel=document.getElementById(m==='tx'?'t-cur':'e-cur');if(sel&&[...sel.options||[]].some(o=>o.value===ck))sel.value=ck}
+    const A=document.getElementById(m==='tx'?'t-amt':'e-amt'),N=document.getElementById(m==='tx'?'t-note':(document.getElementById('e-title').value?'e-note':'e-title'));
+    if(isFinite(p.amt)&&A)A.value=String(p.amt).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    if(N&&rest)N.value=(N.value?N.value+' ':'')+rest;
+    toast(isFinite(p.amt)?'مبلغ: '+fmt(p.amt):'مبلغی شنیده نشد، دوباره بگویید');
+  };
+  r.onerror=ev=>{toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'میکروفون مجاز نیست؛ برنامه را از آیکن صفحهٔ اصلی گوشی باز کنید و اجازه بدهید':ev.error==='no-speech'?'صدایی شنیده نشد':ev.error==='network'?'اینترنت لازم است':'خطا در تشخیص صدا ('+ev.error+')')};
+  r.onend=()=>{ui.rec=null;const b=document.getElementById('vbtn');if(b){b.classList.remove('rec');b.innerHTML=MIC+'با صدا بگویید'}};
+  try{r.start()}catch(e){ui.rec=null;set(MIC+'با صدا بگویید')}
+}
 function entrySheet(kind,item){
   const isI=kind==='income',edit=!!item;
   ui.tmpCat=item?(item.cat||''):((ui.cat&&ui.cat[kind])||'');if(ui.tmpCat==='all')ui.tmpCat='';
   openSheet('<h2>'+(edit?'ویرایش ':'')+(isI?'درآمد':'هزینه')+(edit?'':' جدید')+'</h2>'
+   +(edit?'':micBtn(kind))
    +'<div class="f"><label for="e-title">عنوان</label><input id="e-title" value="'+esc(item?item.title:'')+'" placeholder="'+(isI?'مثلاً فروش روزانه':'مثلاً خرید میوه')+'"></div>'
    +'<div class="two"><div class="f"><label for="e-amt">مبلغ</label><input id="e-amt" inputmode="decimal" value="'+(item?String(item.amt).replace(/\B(?=(\d{3})+(?!\d))/g,','):'')+'" placeholder="0"></div>'
    +'<div class="f"><label for="e-cur">واحد پول</label>'+curSelect('e-cur',item?item.cur:ui.homeCur)+'</div></div>'
@@ -1655,7 +1707,7 @@ function custSheet(){
 function txSheet(id,s){
   const c=S.customers.find(x=>x.id===id);if(!c)return;
   const T=tl();
-  openSheet('<h2>'+esc(s>0?T.pos:T.neg)+'</h2><p class="sub">'+U(c.name)+'</p>'
+  openSheet('<h2>'+esc(s>0?T.pos:T.neg)+'</h2><p class="sub">'+U(c.name)+'</p>'+micBtn('tx')
    +'<div class="two"><div class="f"><label for="t-amt">مبلغ</label><input id="t-amt" inputmode="decimal" placeholder="0"></div><div class="f"><label for="t-cur">واحد پول</label>'+curSelect('t-cur',ui.ccur||c.cur)+'</div></div>'
    +'<div class="f"><label for="t-note">جزییات (اختیاری)</label><input id="t-note"></div>'
    +'<div class="f"><label for="t-date">تاریخ</label><input type="date" id="t-date" value="'+today()+'"></div>'
@@ -2709,6 +2761,7 @@ function run(a,d,t){
       const tk=document.getElementById('t-cur'),kk=tk&&CUR[tk.value]?tk.value:c.cur;
       c.tx.push({id:uid(),amt:(+d.s)*am,cur:kk,note:document.getElementById('t-note').value.trim(),date:(v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:today())(document.getElementById('t-date').value)});ui.ccur=kk;
       save();render();{const a=document.getElementById('t-amt'),n=document.getElementById('t-note'),e=document.getElementById('err');if(e)e.textContent='';if(a){a.value='';try{a.focus()}catch(_){}}if(n)n.value=''}toast('ثبت شد ✓');break}
+    case 'voice':voiceStart(d.m==='tx'?'tx':'e');break;
     case 'txd':txDetail(d.id,d.tx);break;
     case 'txdcopy':{const c=S.customers.find(x=>x.id===d.id),x=c&&c.tx.find(y=>y.id===d.tx);if(x){const t=(x.note||'')+' · '+fmt(Math.abs(x.amt))+' '+sym(tcur(c,x))+' · '+x.date;try{navigator.clipboard.writeText(t)}catch(e){}toast('کپی شد')}break}
     case 'edittx':txEditSheet(d.id,d.tx);break;
