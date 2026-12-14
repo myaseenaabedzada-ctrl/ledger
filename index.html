@@ -1376,7 +1376,7 @@ function setRows(){
     ['lang',I.globe,'زبان','English · فارسی · پښتو'],
     ['cur',I.coins,'واحد پولی','انتخاب واحد پولی'],
     ['pin',I.lock,'پین‌کد','تغییر پین‌کد',!!s.pinHash],
-    ['bio',I.finger,'قفل بایومتریک','احراز هویت بایومتریک',!!s.bio],
+    ['bio',I.finger,'قفل اثر انگشت / چهره','باز کردن با اثر انگشت یا قفل چهرهٔ گوشی',!!s.bio],
     ['personal',I.brush,'شخصی‌سازی دفتر حساب','دفتر حساب‌تان را شخصی‌سازی کنید'],
     ['db',I.db,'پایگاه اطلاعات','بک‌آپ‌گیری و بازیابی اطلاعات'],
     ['prem',I.crown,'پریمیوم',isPremium()?'پریمیوم فعال است':'فعال نمودن پریمیوم'],
@@ -1632,10 +1632,13 @@ const optRow=(act,v,label,on)=>'<button class="opt" role="radio" aria-checked="'
 
 
 const MIC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:8px"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const micBtn=m=>'<button type="button" class="btn alt" data-act="voice" data-m="'+m+'" id="vbtn" style="margin-bottom:12px">'+MIC+'با صدا بگویید</button>';
+const micBtn=m=>'<button type="button" class="btn alt" data-act="voice" data-m="'+m+'" id="vbtn" style="margin-bottom:12px">'+MIC+'با صدا بگویید</button><div id="vheard" class="sub" style="margin:-4px 0 10px;min-height:0"></div>';
 const NW={'صفر':0,'یک':1,'یه':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'پونزده':15,'شانزده':16,'شونزده':16,'هفده':17,'هجده':18,'هژده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'یکصد':100,'دویست':200,'دوصد':200,'دو صد':200,'سیصد':300,'چهارصد':400,'پانصد':500,'پانسد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900};
 const NM={'هزار':1e3,'میلیون':1e6,'ملیون':1e6,'میلیارد':1e9};
+function segNum(w){const keys=Object.keys(NW).concat(Object.keys(NM),['صد']).sort((a,b)=>b.length-a.length);const go=(x)=>{if(!x)return[];for(const k of keys){if(x.indexOf(k)===0){const r=go(x.slice(k.length));if(r)return[k].concat(r)}}return null};const r=go(w);return r&&r.length>1?r:null}
 function parseSpoken(txt){
+  txt=String(txt||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u200e]/g,' ').replace(/[.،,!؟?]+(?!\d)/g,' ');
+  txt=txt.split(/\s+/).map(w=>(w in NW||w in NM||/^\d/.test(w)||w==='صد'||w==='و')?w:(segNum(w)||[w]).join(' ')).join(' ');
   const t=String(txt||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)[,٬،](?=\d{3})/g,'$1');
   const tk=t.split(/\s+/).filter(Boolean);let best=null,i=0;
   while(i<tk.length){
@@ -1664,11 +1667,13 @@ function voiceStart(m){
   const btn=document.getElementById('vbtn');
   if(!SR){toast('این دستگاه تشخیص صدا را پشتیبانی نمی‌کند');return}
   if(ui.rec){try{ui.rec.stop()}catch(e){}return}
-  const r=new SR();ui.rec=r;r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;
+  const r=new SR();ui.rec=r;r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
   const set=h=>{if(btn)btn.innerHTML=h};
   set(MIC+'در حال گوش دادن… (دوباره بزنید برای توقف)');if(btn)btn.classList.add('rec');
   r.onresult=ev=>{
-    const txt=ev.results[0][0].transcript,p=parseSpoken(txt);let rest=p.rest;
+    const alts=[...ev.results[0]].map(a=>a.transcript);let txt=alts[0],p=parseSpoken(txt);
+    if(!isFinite(p.amt)){for(const a of alts){const q=parseSpoken(a);if(isFinite(q.amt)){txt=a;p=q;break}}}
+    let rest=p.rest;const hv=document.getElementById('vheard');if(hv)hv.textContent='شنیده شد: «'+txt+'»';
     const ck=Object.keys(CUR).find(k=>{const nm=CUR[k].name;return rest.indexOf(nm)>-1||(k==='USD'&&/دلار/.test(rest))});
     if(ck){rest=rest.replace(CUR[ck].name,'').replace('دلار','').trim();const sel=document.getElementById(m==='tx'?'t-cur':'e-cur');if(sel&&[...sel.options||[]].some(o=>o.value===ck))sel.value=ck}
     const A=document.getElementById(m==='tx'?'t-amt':'e-amt'),N=document.getElementById(m==='tx'?'t-note':(document.getElementById('e-title').value?'e-note':'e-title'));
@@ -1850,8 +1855,8 @@ async function bioRegister(){
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:S.profile.name||'user'},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
-    S.settings.bio=b64(cred.rawId);save();render();toast('قفل بایومتریک فعال شد');
-  }catch(e){toast('اثر انگشت در این صفحه فعال نشد ('+(e&&e.name?e.name:'x')+'). مرورگر داخل Claude اجازه آن را نمی‌دهد؛ از پین‌کد استفاده کنید.')}
+    S.settings.bio=b64(cred.rawId);save();render();toast('قفل اثر انگشت / چهره فعال شد');
+  }catch(e){toast('اثر انگشت/چهره در این صفحه فعال نشد ('+(e&&e.name?e.name:'x')+'). مرورگر داخل Claude اجازه آن را نمی‌دهد؛ از پین‌کد استفاده کنید.')}
 }
 async function bioAuth(){
   if(pin.mode!=='unlock')return;
