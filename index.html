@@ -1270,11 +1270,11 @@ function txDetail(id,tid){
   let bal=0;for(const o of list){bal+=o.y.amt;if(o.y===x)break}
   const bp=bal>=0;
   openSheet('<h2>جزئیات '+esc(pos?T.pos:T.neg)+'</h2>'
-   +'<div style="text-align:center"><span class="ti '+(pos?'in':'out')+'" style="display:inline-flex;width:64px;height:64px;margin:6px 0">'+(pos?RI.down:RI.up)+'</span>'
-   +'<div class="amt '+(pos?'pos':'neg')+'" style="font-size:34px;font-weight:800;margin:6px 0">'+fmt(Math.abs(x.amt))+'</div>'
-   +'<div style="opacity:.8">'+esc(sym(k))+' '+esc(CUR[k].name)+'</div>'
-   +(x.note?'<div style="font-size:19px;font-weight:700;margin:12px 0 4px;line-height:1.6">'+U(x.note)+'</div>':'')
-   +'<div class="num" style="opacity:.7;margin:6px 0 14px">'+esc(x.date)+'</div></div>'
+   +'<div style="display:flex;flex-direction:column;align-items:center;text-align:center;width:100%"><span class="ti '+(pos?'in':'out')+'" style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:6px auto;padding:0">'+(pos?RI.down:RI.up)+'</span>'
+   +'<div class="amt '+(pos?'pos':'neg')+'" style="font-size:34px;font-weight:800;margin:6px 0;width:100%;text-align:center;justify-content:center">'+fmt(Math.abs(x.amt))+'</div>'
+   +'<div style="opacity:.8;width:100%;text-align:center">'+esc(sym(k))+' '+esc(CUR[k].name)+'</div>'
+   +(x.note?'<div style="font-size:19px;font-weight:700;margin:12px 0 4px;line-height:1.6;width:100%;text-align:center">'+U(x.note)+'</div>':'')
+   +'<div class="num" style="opacity:.7;margin:6px 0 14px;width:100%;text-align:center">'+esc(x.date)+'</div></div>'
    +'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;background:var(--nm-in,rgba(127,127,127,.12))"><div><div style="opacity:.8;font-size:13px">بیلانس بعد از این معامله</div><div class="amt '+(bp?'pos':'neg')+'" style="font-size:22px;font-weight:800;margin-top:4px">'+(bal<0?'-':'')+fmt(Math.abs(bal))+' <span style="font-size:14px;font-weight:500">'+esc(CUR[k].name)+'</span></div></div>'
    +'<span class="tag" style="padding:6px 14px;border-radius:999px;font-size:13px;background:rgba(127,127,127,.15)">'+(bal>0?'طلبکار':bal<0?'بدهکار':'صفر')+'</span></div>'
    +'<div class="two" style="margin-top:14px"><button class="btn alt" data-act="txdcopy" data-id="'+id+'" data-tx="'+tid+'">کپی</button><button class="btn alt" data-act="edittx" data-id="'+id+'" data-tx="'+tid+'">ویرایش</button></div>');
