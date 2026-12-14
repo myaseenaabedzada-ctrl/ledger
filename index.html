@@ -956,8 +956,8 @@ function repLabel(r){
 }
 const inR=(d,r)=>(!r.s||d>=r.s)&&(!r.e||d<=r.e);
 function repCompute(r,cur){
-  const inc=S.income.filter(x=>x.cur===cur&&inR(x.date,r));
-  const exp=S.expense.filter(x=>x.cur===cur&&inR(x.date,r));
+  const inc=S.income.filter(x=>(cur==='*'||x.cur===cur)&&inR(x.date,r));
+  const exp=S.expense.filter(x=>(cur==='*'||x.cur===cur)&&inR(x.date,r));
   const ctx=[];
   S.customers.forEach(c=>{c.tx.forEach(t=>{if(tcur(c,t)===cur&&inR(t.date,r))ctx.push({amt:t.amt,note:t.note,date:t.date,cust:c.name})})});
   const sI=inc.reduce((a,x)=>a+x.amt,0),sE=exp.reduce((a,x)=>a+x.amt,0);
@@ -1013,9 +1013,9 @@ function chartHtml(bks,cur){
 }
 function repEntries(r,cur){
   const items=[];
-  S.income.forEach(x=>{if(x.cur===cur&&inR(x.date,r))items.push({kind:'in',title:x.title,note:x.note,amt:x.amt,cur:cur,date:x.date})});
-  S.expense.forEach(x=>{if(x.cur===cur&&inR(x.date,r))items.push({kind:'out',title:x.title,note:x.note,amt:x.amt,cur:cur,date:x.date})});
-  S.customers.forEach(c=>{c.tx.forEach(t=>{if(tcur(c,t)===cur&&inR(t.date,r))items.push({kind:'cust',title:c.name,note:t.note,amt:t.amt,cur:cur,date:t.date})})});
+  S.income.forEach(x=>{if(x.cur===cur&&inR(x.date,r))items.push({kind:'in',title:x.title,note:x.note,amt:x.amt,cur:x.cur,date:x.date})});
+  S.expense.forEach(x=>{if(x.cur===cur&&inR(x.date,r))items.push({kind:'out',title:x.title,note:x.note,amt:x.amt,cur:x.cur,date:x.date})});
+  S.customers.forEach(c=>{c.tx.forEach(t=>{if((cur==='*'||tcur(c,t)===cur)&&inR(t.date,r))items.push({kind:'cust',title:c.name,note:t.note,amt:t.amt,cur:tcur(c,t),date:t.date})})});
   items.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   return items;
 }
@@ -1240,7 +1240,7 @@ function custTxRows(){
   if(!txs.length)return '<div class="empty">معامله‌ای ثبت نشده.</div>';
   return txs.map(x=>{
     const pos=x.amt>0;
-    return swWrap('<div class="row"><span class="ti '+(pos?'in':'out')+'">'+(pos?RI.down:RI.up)+'</span><div class="mid"><b>'+(x.note?U(x.note):esc(pos?T.pos:T.neg))+'</b><span class="num">'+esc(x.date)+'</span></div><div class="amt '+(pos?'pos':'neg')+'">'+money(x.amt,kc,true)+'</div></div>',
+    return swWrap('<div class="row" data-act="txd" data-id="'+c.id+'" data-tx="'+x.id+'"><span class="ti '+(pos?'in':'out')+'">'+(pos?RI.down:RI.up)+'</span><div class="mid"><b>'+(x.note?U(x.note):esc(pos?T.pos:T.neg))+'</b><span class="num">'+esc(x.date)+'</span></div><div class="amt '+(pos?'pos':'neg')+'">'+money(x.amt,kc,true)+'</div></div>',
       '<button class="swb ed" data-act="edittx" data-id="'+c.id+'" data-tx="'+x.id+'">'+I.pencil+'<span>ویرایش</span></button><button class="swb del" data-act="deltx" data-id="'+c.id+'" data-tx="'+x.id+'">'+I.trash+'<span>حذف</span></button>');
   }).join('');
 }
@@ -1262,6 +1262,22 @@ function custEditSheet(id){
    +'<div class="f"><label for="c-name">نام</label><input id="c-name" value="'+esc(c.name)+'" maxlength="60"></div>'
    +'<div class="f"><label for="c-phone">شماره تماس</label><input id="c-phone" class="tel" inputmode="tel" value="'+esc(c.phone)+'"></div>'
    +'<div class="err" id="err" role="alert"></div><button class="btn" data-act="savecustedit" data-id="'+id+'">ذخیره تغییرات</button>');
+}
+function txDetail(id,tid){
+  const c=S.customers.find(x=>x.id===id);const x=c&&c.tx.find(y=>y.id===tid);if(!x)return;
+  const T=tl(),k=tcur(c,x),pos=x.amt>0;
+  const list=c.tx.map((y,i)=>({y,i})).filter(o=>tcur(c,o.y)===k).sort((a,b)=>a.y.date<b.y.date?-1:a.y.date>b.y.date?-1*0+1:a.i-b.i);
+  let bal=0;for(const o of list){bal+=o.y.amt;if(o.y===x)break}
+  const bp=bal>=0;
+  openSheet('<h2>جزئیات '+esc(pos?T.pos:T.neg)+'</h2>'
+   +'<div style="text-align:center"><span class="ti '+(pos?'in':'out')+'" style="display:inline-flex;width:64px;height:64px;margin:6px 0">'+(pos?RI.down:RI.up)+'</span>'
+   +'<div class="amt '+(pos?'pos':'neg')+'" style="font-size:34px;font-weight:800;margin:6px 0">'+fmt(Math.abs(x.amt))+'</div>'
+   +'<div style="opacity:.8">'+esc(sym(k))+' '+esc(CUR[k].name)+'</div>'
+   +(x.note?'<div style="font-size:19px;font-weight:700;margin:12px 0 4px;line-height:1.6">'+U(x.note)+'</div>':'')
+   +'<div class="num" style="opacity:.7;margin:6px 0 14px">'+esc(x.date)+'</div></div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;background:var(--nm-in,rgba(127,127,127,.12))"><div><div style="opacity:.8;font-size:13px">بیلانس بعد از این معامله</div><div class="amt '+(bp?'pos':'neg')+'" style="font-size:22px;font-weight:800;margin-top:4px">'+(bal<0?'-':'')+fmt(Math.abs(bal))+' <span style="font-size:14px;font-weight:500">'+esc(CUR[k].name)+'</span></div></div>'
+   +'<span class="tag" style="padding:6px 14px;border-radius:999px;font-size:13px;background:rgba(127,127,127,.15)">'+(bal>0?'طلبکار':bal<0?'بدهکار':'صفر')+'</span></div>'
+   +'<div class="two" style="margin-top:14px"><button class="btn alt" data-act="txdcopy" data-id="'+id+'" data-tx="'+tid+'">کپی</button><button class="btn alt" data-act="edittx" data-id="'+id+'" data-tx="'+tid+'">ویرایش</button></div>');
 }
 function txEditSheet(id,tid){
   const c=S.customers.find(x=>x.id===id);const x=c&&c.tx.find(y=>y.id===tid);if(!x)return;
@@ -1346,7 +1362,7 @@ function reportsView(){
     const cl=custsIn(c).sort((a,b)=>Math.abs(balC(b,c))-Math.abs(balC(a,c)));
     h+='<div class="sec-t">بیلانس مشتریان</div>'+(cl.length?cl.map(x=>{const b=balC(x,c);return '<div class="row"><span class="av">'+avHtml(x.photo,x.name)+'</span><div class="mid"><b>'+U(x.name)+'</b></div><div class="amt '+(b<0?'neg':b>0?'pos':'')+'">'+money(b,c,true)+'</div></div>'}).join(''):'<div class="empty">مشتری‌ای پیدا نشد.</div>');
   }
-  const items=repEntries(r,c);
+  const items=repEntries(r,'*');
   h+='<div class="sec-t">تراکنش‌ها</div>'+(items.length?items.slice(0,150).map(feedItem).join('')+(items.length>150?'<div class="empty" style="padding:12px">فقط ۱۵۰ مورد آخر نشان داده می‌شود.</div>':''):'<div class="empty">در این بازه تراکنشی ثبت نشده.</div>');
   h+='<div class="xgrid"><button class="btn alt" style="grid-column:1/-1" data-act="repwa">'+I.wa+'ارسال گزارش با واتساپ</button><button class="btn alt" data-act="reppdf">'+I.pdf+'ذخیره PDF</button><button class="btn alt" data-act="repxls">'+I.xls+'ذخیره Excel</button><button class="btn alt" data-act="repprint">'+I.print+'چاپ</button><button class="btn alt" data-act="repqb">'+I.qb+'خروجی QuickBooks</button><button class="btn alt" data-act="repcopy">'+I.share+'کپی گزارش</button></div><p class="hint">برای چاپ، فایل PDF را ذخیره کنید و از برنامه PDF یا مرورگر چاپ بگیرید. محل ذخیره را دستگاه شما تعیین می‌کند.</p>'+credit(true);
   return h;
@@ -1641,7 +1657,8 @@ function txSheet(id,s){
   const T=tl();
   openSheet('<h2>'+esc(s>0?T.pos:T.neg)+'</h2><p class="sub">'+U(c.name)+'</p>'
    +'<div class="two"><div class="f"><label for="t-amt">مبلغ</label><input id="t-amt" inputmode="decimal" placeholder="0"></div><div class="f"><label for="t-cur">واحد پول</label>'+curSelect('t-cur',ui.ccur||c.cur)+'</div></div>'
-   +'<div class="f"><label for="t-note">توضیح (اختیاری)</label><input id="t-note"></div>'
+   +'<div class="f"><label for="t-note">جزییات (اختیاری)</label><input id="t-note"></div>'
+   +'<div class="f"><label for="t-date">تاریخ</label><input type="date" id="t-date" value="'+today()+'"></div>'
    +'<div class="err" id="err" role="alert"></div><button class="btn" data-act="savetx" data-id="'+id+'" data-s="'+s+'">ثبت</button>');
 }
 function waNum(p){let s=String(p||'').replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660);const plus=/^\s*\+/.test(s);s=s.replace(/\D/g,'');if(!s)return '';if(plus)return s;if(s.indexOf('00')===0)return s.slice(2);if(s.charAt(0)==='0')return '93'+s.slice(1);if(s.length<=9)return '93'+s;return s}
@@ -2690,8 +2707,10 @@ function run(a,d,t){
       if(!(am>0)){setErr('مبلغ را به عدد و بیشتر از صفر وارد کنید.');return}
       const c=S.customers.find(x=>x.id===d.id);
       const tk=document.getElementById('t-cur'),kk=tk&&CUR[tk.value]?tk.value:c.cur;
-      c.tx.push({id:uid(),amt:(+d.s)*am,cur:kk,note:document.getElementById('t-note').value.trim(),date:today()});ui.ccur=kk;
-      save();closeSheet();render();toast('ثبت شد');break}
+      c.tx.push({id:uid(),amt:(+d.s)*am,cur:kk,note:document.getElementById('t-note').value.trim(),date:(v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:today())(document.getElementById('t-date').value)});ui.ccur=kk;
+      save();render();{const a=document.getElementById('t-amt'),n=document.getElementById('t-note'),e=document.getElementById('err');if(e)e.textContent='';if(a){a.value='';try{a.focus()}catch(_){}}if(n)n.value=''}toast('ثبت شد ✓');break}
+    case 'txd':txDetail(d.id,d.tx);break;
+    case 'txdcopy':{const c=S.customers.find(x=>x.id===d.id),x=c&&c.tx.find(y=>y.id===d.tx);if(x){const t=(x.note||'')+' · '+fmt(Math.abs(x.amt))+' '+sym(tcur(c,x))+' · '+x.date;try{navigator.clipboard.writeText(t)}catch(e){}toast('کپی شد')}break}
     case 'edittx':txEditSheet(d.id,d.tx);break;
     case 'savetxedit':{
       const am=amtOf('t-amt');
