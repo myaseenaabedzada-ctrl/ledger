@@ -1634,7 +1634,7 @@ const optRow=(act,v,label,on)=>'<button class="opt" role="radio" aria-checked="'
 
 
 const MIC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:8px"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const micBtn=m=>'<button type="button" class="btn alt" data-act="voice" data-m="'+m+'" id="vbtn" style="margin-bottom:12px">'+MIC+'با صدا بگویید</button><div id="vheard" class="sub" style="margin:-4px 0 10px;min-height:0"></div>';
+const micBtn=m=>'<button type="button" class="btn alt" data-act="voice" data-m="'+m+'" id="vbtn" style="margin-bottom:12px">'+MIC+'با صدا بگویید</button><div class="f" style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input id="vtext" placeholder="آفلاین؟ با میکروفون کیبورد بگویید یا بنویسید" style="flex:1"><button type="button" class="btn alt" data-act="vapply" data-m="'+m+'" style="width:auto;padding:0 16px">اعمال</button></div><div id="vheard" class="sub" style="margin:-4px 0 10px;min-height:0"></div>';
 const NW={'صفر':0,'یک':1,'یه':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'پونزده':15,'شانزده':16,'شونزده':16,'هفده':17,'هجده':18,'هژده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'یکصد':100,'دویست':200,'دوصد':200,'دو صد':200,'سیصد':300,'چهارصد':400,'پانصد':500,'پانسد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900};
 const NM={'هزار':1e3,'میلیون':1e6,'ملیون':1e6,'میلیارد':1e9};
 function segNum(w){const keys=Object.keys(NW).concat(Object.keys(NM),['صد']).sort((a,b)=>b.length-a.length);const go=(x)=>{if(!x)return[];for(const k of keys){if(x.indexOf(k)===0){const r=go(x.slice(k.length));if(r)return[k].concat(r)}}return null};const r=go(w);return r&&r.length>1?r:null}
@@ -1664,16 +1664,8 @@ function parseSpoken(txt){
   const rest=tk.slice(0,best.a).concat(tk.slice(best.b));
   return{amt:best.v,rest:rest.join(' ').replace(/^(و\s+)+|(\s+و)+$/g,'').trim()};
 }
-function voiceStart(m){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const btn=document.getElementById('vbtn');
-  if(!SR){toast('این دستگاه تشخیص صدا را پشتیبانی نمی‌کند');return}
-  if(ui.rec){try{ui.rec.stop()}catch(e){}return}
-  const r=new SR();ui.rec=r;r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-  const set=h=>{if(btn)btn.innerHTML=h};
-  set(MIC+'در حال گوش دادن… (دوباره بزنید برای توقف)');if(btn)btn.classList.add('rec');
-  r.onresult=ev=>{
-    const alts=[...ev.results[0]].map(a=>a.transcript);let txt=alts[0],p=parseSpoken(txt);
+function applySpoken(m,alts){
+    let txt=alts[0],p=parseSpoken(txt);
     if(!isFinite(p.amt)){for(const a of alts){const q=parseSpoken(a);if(isFinite(q.amt)){txt=a;p=q;break}}}
     let rest=p.rest;const hv=document.getElementById('vheard');if(hv)hv.textContent='شنیده شد: «'+txt+'»';
     const ck=Object.keys(CUR).find(k=>{const nm=CUR[k].name;return rest.indexOf(nm)>-1||(k==='USD'&&/دلار/.test(rest))});
@@ -1682,7 +1674,16 @@ function voiceStart(m){
     if(isFinite(p.amt)&&A)A.value=String(p.amt).replace(/\B(?=(\d{3})+(?!\d))/g,',');
     if(N&&rest)N.value=(N.value?N.value+' ':'')+rest;
     toast(isFinite(p.amt)?'مبلغ: '+fmt(p.amt):'مبلغی شنیده نشد، دوباره بگویید');
-  };
+}
+function voiceStart(m){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('vbtn');
+  if(!SR){toast('این دستگاه تشخیص صدا را پشتیبانی نمی‌کند');return}
+  if(ui.rec){try{ui.rec.stop()}catch(e){}return}
+  const r=new SR();ui.rec=r;r.lang='fa-IR';if(!navigator.onLine){if('processLocally' in r){r.processLocally=true}else{ui.rec=null;toast('بدون اینترنت: در کادر پایین با میکروفون کیبورد بگویید');const vt=document.getElementById('vtext');if(vt)vt.focus();return}}r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+  const set=h=>{if(btn)btn.innerHTML=h};
+  set(MIC+'در حال گوش دادن… (دوباره بزنید برای توقف)');if(btn)btn.classList.add('rec');
+  r.onresult=ev=>{applySpoken(m,[...ev.results[0]].map(a=>a.transcript))};
   r.onerror=ev=>{toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'میکروفون مجاز نیست؛ برنامه را از آیکن صفحهٔ اصلی گوشی باز کنید و اجازه بدهید':ev.error==='no-speech'?'صدایی شنیده نشد':ev.error==='network'?'اینترنت لازم است':'خطا در تشخیص صدا ('+ev.error+')')};
   r.onend=()=>{ui.rec=null;const b=document.getElementById('vbtn');if(b){b.classList.remove('rec');b.innerHTML=MIC+'با صدا بگویید'}};
   try{r.start()}catch(e){ui.rec=null;set(MIC+'با صدا بگویید')}
@@ -2114,17 +2115,17 @@ async function drawCustPages(c){
   const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(cv);y=M};
   const tx=(s,x,yy,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;ctx.direction=o.dir||'rtl';ctx.textAlign=o.al||'right';ctx.fillStyle=o.c||ink;ctx.fillText(s,x,yy)};
   const fit=(s,mw,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;s=String(s);if(ctx.measureText(s).width<=mw)return s;while(s.length>1&&ctx.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
+  const wrap=(t,mw,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;const ws=String(t||'').split(/\s+/).filter(Boolean),L=[];let cur='';ws.forEach(w=>{const n=cur?cur+' '+w:w;if(ctx.measureText(n).width<=mw||!cur)cur=n;else{L.push(cur);cur=w}});if(cur)L.push(cur);return L.length?L:['']};
   const hr=yy=>{ctx.strokeStyle=line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,yy);ctx.lineTo(W-M,yy);ctx.stroke()};
   const logoImg=b.logo?await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=b.logo}):null;
   newPage();
-  let hy=70;
-  if(logoImg){ctx.save();ctx.beginPath();ctx.arc(W/2,hy+50,50,0,Math.PI*2);ctx.clip();const m=Math.min(logoImg.width,logoImg.height);ctx.drawImage(logoImg,(logoImg.width-m)/2,(logoImg.height-m)/2,m,m,W/2-50,hy,100,100);ctx.restore();hy+=124}
-  tx(b.name||S.profile.name,W/2,hy+20,{al:'center',w:800,s:46,c:brand});
+  let hy=56;
+  drawLogo(ctx,W/2-48,hy,96);hy+=128;
+  tx('Smart Ledger',W/2,hy+20,{al:'center',w:800,s:46,c:brand,dir:'ltr'});
   tx('گزارش مشتری',W/2,hy+78,{al:'center',w:700,s:40,c:ink});
   y=hy+112;hr(y);y+=52;
-  tx('تهیه کننده: ',W-M,y,{s:28,c:mut});tx(S.profile.name,W-M-150,y,{w:700,s:30});
+  tx(fit((ks.length>1?'واحدها: ':'واحد پولی: ')+ks.map(k=>CUR[k].name).join('، '),520,{s:28}),W-M,y,{s:28});
   tx('تاریخ: '+fmtFull(today()),M,y,{s:28,al:'left',dir:'rtl'});
-  tx(fit((ks.length>1?'واحدها: ':'واحد پولی: ')+ks.map(k=>CUR[k].name).join('، '),360,{s:26}),W/2+30,y,{s:26,al:'center'});
   y+=24;hr(y);y+=52;
   tx('اسم مشتری: ',W-M,y,{s:28,c:mut});tx(c.name,W-M-150,y,{w:700,s:30});
   tx('شماره موبایل: '+(c.phone||'-'),M,y,{s:28,al:'left',dir:'rtl'});
@@ -2140,22 +2141,23 @@ async function drawCustPages(c){
   tx('مجموع '+T.neg+': '+mny(nSum,true),M+24,y+112,{s:26,c:neg,dir:'ltr',al:'left'});
   y+=210;hr(y-24);
   tx('تراکنش‌های مشتری'+(ks.length>1?' — '+CUR[cur].name:''),W-M,y+10,{w:700,s:36,c:brand});y+=40;
-  const cols=[{w:70},{w:330},{w:210},{w:170},{w:242}];let cx=W-M;cols.forEach(k=>{k.x=cx;cx-=k.w});
+  const cols=[{w:60},{w:440},{w:190},{w:130},{w:202}];let cx=W-M;cols.forEach(k=>{k.x=cx;cx-=k.w});
   const head=()=>{ctx.fillStyle=brand;ctx.fillRect(M,y,W-2*M,58);['#','جزییات','تاریخ','نوع','مقدار'].forEach((s,i)=>tx(s,cols[i].x-cols[i].w/2,y+39,{w:600,s:26,c:'#fff',al:'center'}));y+=58};
   head();
   const txs=c.tx.filter(x=>tcur(c,x)===cur).sort((a,b2)=>a.date<b2.date?1:a.date>b2.date?-1:0);
   if(!txs.length){tx('معامله‌ای ثبت نشده.',W/2,y+60,{al:'center',s:28,c:mut});y+=100}
   txs.slice(0,600).forEach((x,i)=>{
     if(y>H-M-300){newPage();head()}
-    const p2=x.amt>0;
-    ctx.strokeStyle=line;ctx.lineWidth=2;ctx.strokeRect(M,y,W-2*M,56);
-    const mid=k=>cols[k].x-cols[k].w/2;
-    tx(String(i+1),mid(0),y+38,{s:24,al:'center',dir:'ltr'});
-    tx(fit(x.note||'',cols[1].w-24,{s:24}),mid(1),y+38,{s:24,al:'center'});
-    tx(x.date,mid(2),y+38,{s:24,al:'center',dir:'ltr'});
-    tx(p2?T.pos:T.neg,mid(3),y+38,{s:24,al:'center',c:p2?pos:neg});
-    tx(fmt(x.amt)+' '+sym(cur),mid(4),y+38,{w:600,s:25,al:'center',dir:'ltr',c:p2?pos:neg});
-    y+=56;
+    const p2=x.amt>0,nl=wrap(x.note||'',cols[1].w-24,{s:24}),rh=Math.max(56,nl.length*36+20);
+    if(y+rh>H-M-260){newPage();head()}
+    ctx.strokeStyle=line;ctx.lineWidth=2;ctx.strokeRect(M,y,W-2*M,rh);
+    const mid=k=>cols[k].x-cols[k].w/2,cy2=y+rh/2+9;
+    tx(String(i+1),mid(0),cy2,{s:24,al:'center',dir:'ltr'});
+    nl.forEach((ln,li)=>tx(ln,mid(1),y+(rh-nl.length*36)/2+28+li*36,{s:24,al:'center'}));
+    tx(x.date,mid(2),cy2,{s:24,al:'center',dir:'ltr'});
+    tx(p2?T.pos:T.neg,mid(3),cy2,{s:24,al:'center',c:p2?pos:neg});
+    tx(fmt(x.amt)+' '+sym(cur),mid(4),cy2,{w:600,s:25,al:'center',dir:'ltr',c:p2?pos:neg});
+    y+=rh;
   });
   });
   if(y>H-M-260)newPage();
@@ -2186,10 +2188,11 @@ async function drawLedgerPages(){
   const fit=(s,mw,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;s=String(s);if(ctx.measureText(s).width<=mw)return s;while(s.length>1&&ctx.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
   const hr=yy=>{ctx.strokeStyle=line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,yy);ctx.lineTo(W-M,yy);ctx.stroke()};
   newPage();
-  tx(b.name||S.profile.name,W/2,y+36,{al:'center',w:800,s:46,c:brand});
+  drawLogo(ctx,W/2-48,y-20,96);y+=100;
+  tx('Smart Ledger',W/2,y+36,{al:'center',w:800,s:46,c:brand,dir:'ltr'});
   tx('گزارش روزنامچه مشتریان',W/2,y+94,{al:'center',w:700,s:38});
   y+=130;hr(y);y+=48;
-  tx('تهیه کننده: '+S.profile.name,W-M,y,{s:28});tx('تاریخ: '+fmtFull(today()),M,y,{s:28,al:'left'});y+=30;
+  tx('تاریخ: '+fmtFull(today()),M,y,{s:28,al:'left'});y+=30;
   const cursL=curs().filter(k=>custsIn(k).length);
   if(!cursL.length){tx('مشتری‌ای ثبت نشده.',W/2,y+80,{al:'center',s:28,c:mut});y+=120}
   cursL.forEach(k=>{
@@ -2773,6 +2776,7 @@ function run(a,d,t){
       const tk=document.getElementById('t-cur'),kk=tk&&CUR[tk.value]?tk.value:c.cur;
       c.tx.push({id:uid(),amt:(+d.s)*am,cur:kk,note:document.getElementById('t-note').value.trim(),date:(v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v:today())(document.getElementById('t-date').value)});ui.ccur=kk;
       save();render();{const a=document.getElementById('t-amt'),n=document.getElementById('t-note'),e=document.getElementById('err');if(e)e.textContent='';if(a){a.value='';try{a.focus()}catch(_){}}if(n)n.value=''}toast('ثبت شد ✓');break}
+    case 'vapply':{const t=document.getElementById('vtext').value.trim();if(t){applySpoken(d.m==='tx'?'tx':'e',[t]);document.getElementById('vtext').value=''}break}
     case 'voice':voiceStart(d.m==='tx'?'tx':'e');break;
     case 'txd':txDetail(d.id,d.tx);break;
     case 'txdcopy':{const c=S.customers.find(x=>x.id===d.id),x=c&&c.tx.find(y=>y.id===d.tx);if(x){const t=(x.note||'')+' · '+fmt(Math.abs(x.amt))+' '+sym(tcur(c,x))+' · '+x.date;try{navigator.clipboard.writeText(t)}catch(e){}toast('کپی شد')}break}
