@@ -1857,16 +1857,16 @@ async function bioRegister(key){key=key||'bio';
       challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Smart Ledger'},
       user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:S.profile.name||'user'},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred',residentKey:'discouraged'},attestation:'none',timeout:60000}});
     S.settings[key]=b64(cred.rawId);save();render();toast(key==='face'?'قفل چهره فعال شد':'قفل اثر انگشت فعال شد');
-  }catch(e){toast('اثر انگشت/چهره در این صفحه فعال نشد ('+(e&&e.name?e.name:'x')+'). مرورگر داخل Claude اجازه آن را نمی‌دهد؛ از پین‌کد استفاده کنید.')}
+  }catch(e){toast((e&&e.name==='NotAllowedError'?'لغو شد یا اجازه داده نشد':'فعال نشد ('+(e&&e.name?e.name:'x')+')')+'. برنامه را از آیکن صفحهٔ اصلی باز کنید و قفل صفحهٔ گوشی (چهره/اثر انگشت/پین) را فعال داشته باشید.')}
 }
 async function bioAuth(){
   if(pin.mode!=='unlock')return;
   try{
-    const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[S.settings.bio,S.settings.face].filter(Boolean).map(x=>({type:'public-key',id:unb64(x)})),userVerification:'required',timeout:60000}});
+    const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[S.settings.bio,S.settings.face].filter(Boolean).map(x=>({type:'public-key',id:unb64(x)})),userVerification:'preferred',timeout:60000}});
     if(r){const md=pin.mode;closePin();if(md==='unlock'){try{sessionStorage.setItem('sl-unl','1')}catch(x){}afterOpen()}}
-  }catch(e){pin.msg='تأیید بایومتریک انجام نشد';pinRender()}
+  }catch(e){pin.msg='تأیید انجام نشد'+(e&&e.name&&e.name!=='NotAllowedError'?' ('+e.name+')':'')+' — دوباره بزنید یا پین‌کد را وارد کنید';pinRender()}
 }
 
 function afterOpen(){let d=false;try{d=sessionStorage.getItem('sl-bs')==='1';sessionStorage.setItem('sl-bs','1')}catch(e){}if(d)return;setTimeout(bkSuggest,1700)}
