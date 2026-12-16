@@ -545,6 +545,9 @@ main .row,.swr,.tile,.chart,.panel .set{box-shadow:var(--nm),var(--hl)}
 .splash img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:176px}
 .splash .sn{position:absolute;left:0;right:0;top:calc(50% + 66px);margin:0;text-align:center}
 button.rec{background:#c0392b!important;color:#fff!important;animation:vp 1.2s infinite}@keyframes vp{50%{opacity:.7}}
+#lock .dots{gap:12px;margin:6px 0 10px}#lock .dots span{width:54px;height:60px;border-radius:16px;border:2px solid var(--brand);opacity:.55;background:transparent;display:grid;place-items:center}
+#lock .dots span.on{background:transparent;opacity:1;color:var(--brand)}#lock .dots span.on::after{content:'';width:14px;height:14px;border-radius:50%;background:currentColor}
+#lock .dots span:not(.on):first-child:last-child{}
 </style>
 
 <div class="app" id="app" dir="rtl" lang="fa">
@@ -1828,11 +1831,11 @@ let pin={mode:'',buf:'',first:'',stage:1,msg:'',next:null,busy:false};
 function hp(p){const s='dh|'+p;let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
 function pinRender(){
   const L=document.getElementById('lock');
-  const title=pin.mode==='new'?(pin.stage===1?'پین‌کد جدید را وارد کنید':'پین‌کد را دوباره وارد کنید'):'پین‌کد را وارد کنید';
+  const title=pin.mode==='new'?(pin.stage===1?'پین‌کد جدید را وارد کنید':'پین‌کد را دوباره وارد کنید'):(pin.mode==='unlock'?'قفل دفتر هوشمند را باز کنید':'پین‌کد را وارد کنید');
   let dots='';for(let i=0;i<4;i++)dots+='<span class="'+(i<pin.buf.length?'on':'')+'"></span>';
   let keys='';for(let n=1;n<=9;n++)keys+='<button class="k" data-act="pk" data-v="'+n+'">'+n+'</button>';
   const left=pin.mode==='unlock'?((S.settings.bio||S.settings.face)?'<button class="k sm" data-act="pkbio" aria-label="باز کردن با اثر انگشت">'+I.finger+'</button>':'<span></span>'):'<button class="k sm" data-act="pkcancel">انصراف</button>';
-  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><div class="lkname">Smart Ledger</div><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?'دفتر حساب قفل است':'&nbsp;')+'</p>'+(pin.mode==='unlock'&&(S.settings.bio||S.settings.face)?'<button class="btn alt" data-act="pkbio" style="width:auto;padding:0 22px;margin:-6px 0 14px;min-height:46px">'+I.finger+'اثر انگشت / چهره</button>':'')+'<div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
+  L.innerHTML='<img class="logo" src="'+LOGO_SRC+'" alt=""><div class="lkname">Smart Ledger</div><h2>'+title+'</h2><p class="sub">'+(pin.mode==='unlock'?((S.settings.bio||S.settings.face)?'پین‌کد را وارد کنید یا اثر انگشت بزنید':'پین‌کد را وارد کنید'):'&nbsp;')+'</p>'+(pin.mode==='unlock'&&(S.settings.bio||S.settings.face)?'<button class="btn alt" data-act="pkbio" style="width:auto;padding:0 22px;margin:-6px 0 14px;min-height:46px">'+I.finger+'اثر انگشت / چهره</button>':'')+'<div class="dots" aria-hidden="true">'+dots+'</div><div class="lkmsg" role="alert">'+(pin.msg||'')+'</div>'
    +'<div class="pad">'+keys+left+'<button class="k" data-act="pk" data-v="0">0</button><button class="k sm" data-act="pkdel" aria-label="پاک کردن"><span style="font-size:22px">⌫</span></button></div>';
   tr(L);
 }
