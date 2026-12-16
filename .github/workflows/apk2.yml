@@ -25,6 +25,20 @@ jobs:
           cp ../index.html www/index.html
           cp ../manifest.webmanifest www/ || true
           cp ../icon-*-v8.png www/ || true
+          npm i --legacy-peer-deps esbuild
+          : > entry.js
+          echo "import '@capacitor/core';" >> entry.js
+          if [ -d node_modules/@aparajita/capacitor-biometric-auth ]; then echo "import {BiometricAuth} from '@aparajita/capacitor-biometric-auth'; window.NativeBio=BiometricAuth;" >> entry.js; fi
+          if [ -d node_modules/@capacitor-community/speech-recognition ]; then echo "import {SpeechRecognition} from '@capacitor-community/speech-recognition'; window.NativeSpeech=SpeechRecognition;" >> entry.js; fi
+          cat entry.js
+          npx esbuild entry.js --bundle --minify --outfile=www/native.js
+          python3 - <<'PY'
+          p='www/index.html'
+          s=open(p,encoding='utf-8').read()
+          i=s.rindex('</body>')
+          s=s[:i]+'<script src="native.js"></script>'+s[i:]
+          open(p,'w',encoding='utf-8').write(s)
+          PY
           npx cap init "Smart Ledger" com.abedzada.smartledger --web-dir www
           npx cap add android
           npx cap sync android
