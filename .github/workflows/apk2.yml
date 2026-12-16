@@ -1,0 +1,51 @@
+name: Build APK 2
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Create Android project
+        run: |
+          set -ex
+          mkdir app && cd app
+          npm init -y
+          npm i --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i --legacy-peer-deps @aparajita/capacitor-biometric-auth@9 || echo "biometric plugin skipped"
+          npm i --legacy-peer-deps @capacitor-community/speech-recognition@6 || echo "speech plugin skipped"
+          mkdir www
+          cp ../index.html www/index.html
+          cp ../manifest.webmanifest www/ || true
+          cp ../icon-*-v8.png www/ || true
+          npx cap init "Smart Ledger" com.abedzada.smartledger --web-dir www
+          npx cap add android
+          npx cap sync android
+      - name: App icon and name
+        run: |
+          set -e
+          cd app/android/app/src/main/res
+          rm -rf mipmap-anydpi-v26
+          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $d
+            convert ../../../../../../icon-512-v8.png -resize ${2}x${2} mipmap-$1/ic_launcher.png
+            cp mipmap-$1/ic_launcher.png mipmap-$1/ic_launcher_round.png
+            cp mipmap-$1/ic_launcher.png mipmap-$1/ic_launcher_foreground.png
+          done
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">دفتر هوشمند</string>#;s#<string name="title_activity_main">.*</string>#<string name="title_activity_main">دفتر هوشمند</string>#' values/strings.xml
+      - name: Build debug APK
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-ledger-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
