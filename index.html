@@ -1860,7 +1860,7 @@ function pinDone(){
 const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
 const unb64=s=>{const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
 const NATIVE=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
-const NPLUG=n=>{try{const C=window.Capacitor;if(!C)return null;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
+const NPLUG=n=>{try{const W=n==='BiometricAuth'?window.NativeBio:window.NativeSpeech;if(W)return W;const C=window.Capacitor;if(!C)return null;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
 const NBIO=()=>NPLUG('BiometricAuth');
 async function nativeBio(){const B=NBIO();if(!B)throw new Error('nobio');const i=await B.checkBiometry();if(!i||!i.isAvailable)throw Object.assign(new Error('na'),{name:'NotAvailable'});await B.authenticate({reason:'باز کردن دفتر هوشمند',cancelTitle:'لغو',allowDeviceCredential:true,androidTitle:'دفتر هوشمند',androidSubtitle:'تأیید هویت',androidConfirmationRequired:false});return true}
 async function bioRegister(key){key=key||'bio';
