@@ -1679,7 +1679,7 @@ function applySpoken(m,alts){
     toast(isFinite(p.amt)?'مبلغ: '+fmt(p.amt):'مبلغی شنیده نشد، دوباره بگویید');
 }
 function voiceStart(m){
-  const NS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition;
+  const NS=NPLUG('SpeechRecognition');
   if(NATIVE()&&NS){(async()=>{try{
     const pm=await NS.requestPermissions();if(pm&&pm.speechRecognition&&pm.speechRecognition!=='granted'){toast('اجازهٔ میکروفون داده نشده');return}
     const r=await NS.start({language:'fa-IR',maxResults:5,prompt:'مبلغ و توضیح را بگویید',partialResults:false,popup:true});
@@ -1860,10 +1860,11 @@ function pinDone(){
 const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
 const unb64=s=>{const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
 const NATIVE=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
-const NBIO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BiometricAuth;
+const NPLUG=n=>{try{const C=window.Capacitor;if(!C)return null;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
+const NBIO=()=>NPLUG('BiometricAuth');
 async function nativeBio(){const B=NBIO();if(!B)throw new Error('nobio');const i=await B.checkBiometry();if(!i||!i.isAvailable)throw Object.assign(new Error('na'),{name:'NotAvailable'});await B.authenticate({reason:'باز کردن دفتر هوشمند',cancelTitle:'لغو',allowDeviceCredential:true,androidTitle:'دفتر هوشمند',androidSubtitle:'تأیید هویت',androidConfirmationRequired:false});return true}
 async function bioRegister(key){key=key||'bio';
-  if(NATIVE()){try{await nativeBio();S.settings.bio='native';S.settings.face='';save();render();toast('قفل اثر انگشت / چهره فعال شد')}catch(e){toast('فعال نشد؛ اثر انگشت یا چهره را در تنظیمات گوشی فعال کنید')}return}
+  if(NATIVE()){try{await nativeBio();S.settings.bio='native';S.settings.face='';save();render();toast('قفل اثر انگشت / چهره فعال شد')}catch(e){toast('فعال نشد: '+((e&&(e.message||e.code))||'?')+' — اثر انگشت را در تنظیمات گوشی فعال کنید')}return}
   try{
     if(!window.PublicKeyCredential||!navigator.credentials)throw new Error('x');
     const cred=await navigator.credentials.create({publicKey:{
