@@ -19,7 +19,7 @@ jobs:
           mkdir app && cd app
           npm init -y
           npm i --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npm i --legacy-peer-deps @aparajita/capacitor-biometric-auth@9 || echo "biometric plugin skipped"
+          npm i --legacy-peer-deps @aparajita/capacitor-biometric-auth@8 || echo "biometric plugin skipped"
           npm i --legacy-peer-deps @capacitor-community/speech-recognition@6 || echo "speech plugin skipped"
           mkdir www
           cp ../index.html www/index.html
