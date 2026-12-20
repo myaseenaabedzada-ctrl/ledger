@@ -548,6 +548,24 @@ button.rec{background:#c0392b!important;color:#fff!important;animation:vp 1.2s i
 #lock .dots{gap:12px;margin:6px 0 10px}#lock .dots span{width:54px;height:60px;border-radius:16px;border:2px solid var(--brand);opacity:.55;background:transparent;display:grid;place-items:center}
 #lock .dots span.on{background:transparent;opacity:1;color:var(--brand)}#lock .dots span.on::after{content:'';width:14px;height:14px;border-radius:50%;background:currentColor}
 #lock .dots span:not(.on):first-child:last-child{}
+
+/* v9 fixes */
+.cacts .btn,.cacts .btn.give,.cacts .btn.red{box-shadow:0 7px 14px rgba(0,0,0,.28),0 2px 3px rgba(0,0,0,.18)!important;border:0}
+.pi .pt{display:grid;text-align:start;font-style:normal;gap:1px}.pi .pt b{font-weight:600}.pi .pt i{font-style:normal;font-size:12px;font-weight:400;color:var(--muted)}
+.curlist{max-height:56vh;overflow-y:auto;overscroll-behavior:contain;padding:6px 2px 10px;margin:0 -2px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
+.curlist .set{margin-bottom:10px}
+
+/* v10 stronger emboss (shadows only, colours unchanged) */
+:root{--nm:10px 10px 26px rgba(21,48,44,.17),-8px -8px 20px rgba(255,255,255,1);--nm-s:6px 6px 14px rgba(21,48,44,.15),-5px -5px 12px rgba(255,255,255,1);--nm-in:inset 5px 5px 11px rgba(21,48,44,.17),inset -5px -5px 10px rgba(255,255,255,.95)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nm:14px 14px 32px rgba(0,0,0,.82),-8px -8px 22px rgba(255,255,255,.07);--nm-s:8px 8px 18px rgba(0,0,0,.78),-5px -5px 13px rgba(255,255,255,.065);--nm-in:inset 5px 5px 12px rgba(0,0,0,.78),inset -4px -4px 10px rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--nm:14px 14px 32px rgba(0,0,0,.82),-8px -8px 22px rgba(255,255,255,.07);--nm-s:8px 8px 18px rgba(0,0,0,.78),-5px -5px 13px rgba(255,255,255,.065);--nm-in:inset 5px 5px 12px rgba(0,0,0,.78),inset -4px -4px 10px rgba(255,255,255,.05)}
+.f input:not([type=checkbox]):not([type=radio]):not([type=file]),.f select,.f textarea,.search,.sbar{box-shadow:var(--nm-in);border-color:transparent}
+.sw{box-shadow:var(--nm-in)}
+.bnav,nav.tabs,.tabbar{box-shadow:var(--nm)}
+
+/* white logo on the two dark-hero colours */
+html[data-hue="346"] .top .brand .logo.wl,html[data-hue="177"] .top .brand .logo.wl{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}
+
 </style>
 
 <div class="app" id="app" dir="rtl" lang="fa">
@@ -564,7 +582,8 @@ button.rec{background:#c0392b!important;color:#fff!important;animation:vp 1.2s i
 
 <script>
 (function(){
-const CUR={AFN:{sym:'؋',name:'افغانی'},USD:{sym:'$',name:'دالر'},IRT:{sym:'تومان',name:'تومان'}};
+const CUR={AFN:{sym:'؋',name:'افغانی'},USD:{sym:'$',name:'دالر'},IRT:{sym:'تومان',name:'تومان'},PKR:{sym:'ک',name:'کلدار'},TRY:{sym:'₺',name:'لیر'},EUR:{sym:'€',name:'یورو'},RUB:{sym:'₽',name:'روبل'},JPY:{sym:'¥',name:'ین'},GBP:{sym:'£',name:'پوند'},CHF:{sym:'₣',name:'فرانک'},SAR:{sym:'﷼',name:'ریال'},INR:{sym:'₹',name:'روپیه'},IQD:{sym:'د',name:'دینار'},TJS:{sym:'SM',name:'سامانی'}};
+const HSAT={346:89};const hueSat=h=>HSAT[h]||56;
 const KEY='daftar-hesab-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,'0');
@@ -680,7 +699,7 @@ const DICT=[
 ['سلام، خوش آمدید!','Welcome!','سلام، ښه راغلاست!'],['حساب‌های من','My accounts','زما حسابونه'],['موجودی خالص','Net balance','خالص بیلانس'],
 ['روزنامچه (طلب از مشتریان)','Ledger (owed by customers)','روزنامچه (د پیرودونکو طلب)'],['معاملات امروز','Today’s transactions','د نن معاملې'],
 ['امروز هنوز معامله‌ای ثبت نشده.','No transactions today yet.','نن تر اوسه معامله نه ده ثبته شوې.'],['از پایین، درآمد یا هزینه اضافه کنید.','Add income or an expense below.'],
-['امروز','Today','نن'],['دیروز','Yesterday','پرون'],['واحد پول','Currency','د پیسو واحد'],['افغانی','Afghani','افغانۍ'],['دالر','Dollar','ډالر'],['تومان','Toman'],
+['امروز','Today','نن'],['دیروز','Yesterday','پرون'],['واحد پول','Currency','د پیسو واحد'],['افغانی','Afghani','افغانۍ'],['دالر','Dollar','ډالر'],['کلدار','Kaldar','کلدار'],['لیر','Lira','لیره'],['یورو','Euro','یورو'],['روبل','Ruble','روبل'],['ین','Yen','ین'],['پوند','Pound','پونډ'],['فرانک','Franc','فرانک'],['ریال','Riyal','ریال'],['روپیه','Rupee','روپۍ'],['دینار','Dinar','دینار'],['سامانی','Somoni','سامانۍ'],['تومان','Toman'],
 ['همه','All','ټول'],['مجموع','Total','ټول'],['مشتریان','Customers','پیرودونکي'],['بیلانس','Balance'],['جستجوی نام یا شماره','Search name or number'],
 ['درآمد جدید','New income','نوی عاید'],['هزینه جدید','New expense','نوی لګښت'],['مشتری جدید','New customer','نوی پیرودونکی'],['هزینه','expense','لګښت'],
 ['هنوز موردی ثبت نشده.','Nothing recorded yet.'],['با دکمه پایین شروع کنید.','Start with the button below.'],['مشتری‌ای پیدا نشد.','No customers found.'],
@@ -878,8 +897,18 @@ function applyPalette(){
     p('--hero','hsl('+h+' 33% 55%)');p('--hero-card','hsl('+h+' 33% 46%)');p('--brand','hsl('+h+' 46% 52%)');
     p('--brand-soft','hsl('+h+' 30% 19%)');p('--on-brand','hsl('+h+' 60% 8%)');
   }else{
-    p('--hero','hsl('+h+' 56% 26%)');p('--hero-card','hsl('+h+' 56% 21%)');p('--brand','hsl('+h+' 56% 26%)');
+    const hs=hueSat(h);p('--hero','hsl('+h+' '+hs+'% 26%)');p('--hero-card','hsl('+h+' '+hs+'% 21%)');p('--brand','hsl('+h+' '+hs+'% 26%)');
     p('--brand-soft','hsl('+h+' 35% 89%)');p('--on-brand','#ffffff');
+  }
+  const SP={
+    346:{hero:'#780928',card:'#650620',mut:'#e9c6cf',neg:'#ffb3a8',bL:'#780928',bD:'hsl(346 70% 58%)',sD:'hsl(346 40% 20%)'},
+    177:{hero:'#225451',card:'#173e3d',mut:'#bfe3dc',neg:'#ff9d8f',bL:'#225451',bD:'#6fdcc8',sD:'#173e3d'}
+  }[h];
+  ['--hero','--hero-card','--on-hero','--on-hero-muted','--ov','--hpos','--hneg'].forEach(k=>{if(!SP&&k!=='--hero'&&k!=='--hero-card')r.style.removeProperty(k)});
+  if(SP)r.setAttribute('data-hue',String(h));else r.removeAttribute('data-hue');
+  if(SP){
+    p('--hero',SP.hero);p('--hero-card',SP.card);p('--on-hero','#ffffff');p('--on-hero-muted',SP.mut);p('--ov','255,255,255');p('--hpos','#8fe3a0');p('--hneg',SP.neg);
+    if(d){p('--brand',SP.bD);p('--brand-soft',SP.sD);p('--on-brand','#0a1715')}else{p('--brand',SP.bL);p('--brand-soft','hsl('+h+' 30% 90%)');p('--on-brand','#ffffff')}
   }
   setTimeout(()=>{applying=false},0);
   syncBar();
@@ -909,7 +938,7 @@ function applyTheme(){
 }
 try{new MutationObserver(()=>{if(!applying&&S.settings.theme==='system')applyPalette()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyPalette())}catch(e){}
-const HUES=[[175,'سبزآبی'],[215,'آبی'],[265,'بنفش'],[340,'گل‌سرخی'],[25,'نارنجی'],[145,'سبز']];
+const HUES=[[175,'سبزآبی'],[346,'عنابی'],[177,'سبز تیره']];
 function applyLang(){
   const a=document.getElementById('app');
   a.setAttribute('dir',S.settings.lang==='en'?'ltr':'rtl');
@@ -1298,7 +1327,8 @@ function ledMenu(){
   const c2=document.getElementById('cfm');
   c2.innerHTML='<div class="scrim clear" data-act="cfmclose"><div class="pop" role="menu">'
    +'<button class="pi" role="menuitem" data-act="ledrefresh"><span>'+I.refresh+'</span>تازه‌سازی</button>'
-   +'<button class="pi" role="menuitem" data-act="ledpdf"><span>'+I.pdf+'</span>گزارش PDF</button>'
+   +'<button class="pi" role="menuitem" data-act="ledpdf"><span>'+I.pdf+'</span><em class="pt"><b>گزارش PDF</b><i>ذخیره فایل</i></em></button>'
+   +'<button class="pi" role="menuitem" data-act="ledprint"><span>'+I.pdf+'</span>گزینه برای چاپ</button>'
    +'<button class="pi" role="menuitem" data-act="tut"><span>'+I.play+'</span>آموزش‌ها</button></div></div>';
   tr(c2);
 }
@@ -1308,7 +1338,6 @@ function custMenu(){
   c2.innerHTML='<div class="scrim clear" data-act="cfmclose"><div class="pop" role="menu">'
    +'<button class="pi" role="menuitem" data-act="custpdf" data-id="'+c.id+'"><span>'+I.pdf+'</span>گزارش PDF</button>'
    +'<button class="pi" role="menuitem" data-act="receipt" data-id="'+c.id+'"><span>'+I.share+'</span>همرسانی بیلانس</button>'
-   +'<button class="pi" role="menuitem" data-act="rcstmt" data-id="'+c.id+'"><span>'+I.wa+'</span>صورت‌حساب به شمارهٔ مشتری</button>'
    +'<button class="pi" role="menuitem" data-act="rcpick" data-id="'+c.id+'"><span>'+I.wa+'</span>صورت‌حساب: انتخاب مخاطب در واتساپ</button>'
    +'<button class="pi" role="menuitem" data-act="custtitles"><span>'+I.brush+'</span>عنوان معاملات</button><hr>'
    +'<button class="pi" role="menuitem" data-act="editcust" data-id="'+c.id+'"><span>'+I.pencil+'</span>ویرایش مشتری</button>'
@@ -1447,7 +1476,7 @@ function titlesView(){
 const LIC_SECRET='7BDB5D345FDA0C5E40C558A8';
 const LIC_CONTACT='0781400008';
 const FREE_CUST=15;
-const PREM_ACTS=new Set(['reppdf','repprint','repxls','custpdf','ledpdf','repqb']);
+const PREM_ACTS=new Set(['ledprint','reppdf','repprint','repxls','custpdf','ledpdf','repqb']);
 function sha256(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const m=unescape(encodeURIComponent(str)),l=m.length,w=[];
@@ -1732,6 +1761,20 @@ function txSheet(id,s){
 }
 function waNum(p){let s=String(p||'').replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660);const plus=/^\s*\+/.test(s);s=s.replace(/\D/g,'');if(!s)return '';if(plus)return s;if(s.indexOf('00')===0)return s.slice(2);if(s.charAt(0)==='0')return '93'+s.slice(1);if(s.length<=9)return '93'+s;return s}
 function waOpen(text,phone){const n=waNum(phone),q=(n?'phone='+n+'&':'')+'text='+encodeURIComponent(text),web='https://wa.me/'+n+'?text='+encodeURIComponent(text);let left=false;const hid=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',hid);setTimeout(()=>{document.removeEventListener('visibilitychange',hid);if(!left&&!document.hidden){try{if(!window.open(web,'_blank'))location.href=web}catch(e){location.href=web}}},1500);location.href='whatsapp://send?'+q}
+function stmtToSheet(c){
+  const can=!!(navigator.contacts&&navigator.contacts.select);
+  openSheet('<h2>ارسال صورت‌حساب</h2><p class="sub">شمارهٔ مشتری را از مخاطبان انتخاب کنید، یا اگر در مخاطبان نیست شماره را بنویسید.</p>'
+   +'<div class="f"><label for="st-num">شماره</label><input id="st-num" class="tel" dir="ltr" inputmode="tel" autocomplete="off" value="'+esc(c.phone||'')+'" placeholder="07xxxxxxxx"></div>'
+   +(can?'<button class="btn alt" data-act="stpick" style="margin-bottom:10px">انتخاب از مخاطبان</button>':'')
+   +'<button class="btn" data-act="stsend" data-id="'+c.id+'">'+I.wa+'ارسال در واتساپ</button>');
+}
+async function pickContactInto(id){
+  try{
+    const r=await navigator.contacts.select(['tel'],{multiple:false});
+    const t=r&&r[0]&&r[0].tel&&r[0].tel[0];
+    if(t){const el=document.getElementById(id);if(el)el.value=t}
+  }catch(e){toast('انتخاب مخاطب ممکن نشد؛ شماره را بنویسید')}
+}
 function stmtText(c){
   const b=S.business,T=tl(),L=[];
   L.push(b.name||S.profile.name,'صورت‌حساب: '+c.name,'تاریخ: '+fmtFull(today()));
@@ -1772,14 +1815,14 @@ function calSheet(){
   openSheet('<h2>نوع تقویم</h2><div role="radiogroup">'+optRow('setcal','persian','هجری شمسی',c==='persian')+optRow('setcal','gregory','میلادی',c==='gregory')+'</div>');
 }
 function curSheet(){
-  openSheet('<h2>واحد پولی</h2><p class="sub">انتخاب واحد پولی</p>'+Object.keys(CUR).map(k=>{
+  openSheet('<h2>واحد پولی</h2><p class="sub">انتخاب واحد پولی</p><div class="curlist">'+Object.keys(CUR).map(k=>{
     const on=!!S.settings.cur[k];
     return '<button class="set" data-act="togcur" data-v="'+k+'" role="switch" aria-checked="'+on+'"><span class="sico"><b class="num">'+(k==='IRT'?'T':CUR[k].sym)+'</b></span><span class="mid"><b>'+CUR[k].name+'</b></span><span class="sw" data-on="'+(on?1:0)+'"><i></i></span></button>';
-  }).join(''));
+  }).join('')+'</div><button class="btn" data-act="closesheet" style="margin-top:6px">تأیید</button>');
 }
 function colorSheet(){
   openSheet('<h2>رنگ برنامه</h2><div class="sw-grid">'+HUES.map(h=>
-    '<button class="swatch" data-act="sethue" data-v="'+h[0]+'" aria-pressed="'+(S.settings.hue===h[0])+'" aria-label="'+h[1]+'" style="background:hsl('+h[0]+' 56% 30%)">'+(S.settings.hue===h[0]?I.check:'')+'</button>').join('')+'</div>');
+    '<button class="swatch" data-act="sethue" data-v="'+h[0]+'" aria-pressed="'+(S.settings.hue===h[0])+'" aria-label="'+h[1]+'" style="background:'+({346:'#780928',177:'#225451'}[h[0]]||'hsl('+h[0]+' '+hueSat(h[0])+'% 30%)')+'">'+(S.settings.hue===h[0]?I.check:'')+'</button>').join('')+'</div>');
 }
 const backupJson=()=>JSON.stringify({app:'daftar-hesab',v:1,customers:S.customers,income:S.income,expense:S.expense,business:S.business});
 function dbSheet(){
@@ -2048,7 +2091,7 @@ async function drawReportPages(){
   const r=repRange(),cur=ui.homeCur,d=repCompute(r,cur),T=tl(),items=repEntries(r,cur);
   const modeLbl=REP_MODES.filter(m=>m[0]===ui.rep.mode)[0][1],b=S.business;
   const W=1190,H=1684,M=84,FONT='Vazirmatn,Tahoma,"Segoe UI",sans-serif',pages=[];
-  const hue=S.settings.hue,brand='hsl('+hue+' 56% 26%)',soft='hsl('+hue+' 35% 93%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
+  const hue=S.settings.hue,brand='hsl('+hue+' '+hueSat(hue)+'% 26%)',soft='hsl('+hue+' 35% 93%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
   let cv,ctx,y;
   const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(cv);y=M};
   const tx=(s,x,yy,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;ctx.direction=o.dir||'rtl';ctx.textAlign=o.al||'right';ctx.fillStyle=o.c||ink;ctx.fillText(s,x,yy)};
@@ -2125,7 +2168,7 @@ async function exportPdf(forPrint){
 async function drawCustPages(c){
   const T=tl(),b=S.business,ks=custCurs(c).filter(k=>k===c.cur||c.tx.some(x=>tcur(c,x)===k));
   const W=1190,H=1684,M=84,FONT='Vazirmatn,Tahoma,"Segoe UI",sans-serif',pages=[];
-  const hue=S.settings.hue,brand='hsl('+hue+' 56% 26%)',soft='hsl('+hue+' 35% 93%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
+  const hue=S.settings.hue,brand='hsl('+hue+' '+hueSat(hue)+'% 26%)',soft='hsl('+hue+' 35% 93%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
   let cv,ctx,y;
   const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(cv);y=M};
   const tx=(s,x,yy,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;ctx.direction=o.dir||'rtl';ctx.textAlign=o.al||'right';ctx.fillStyle=o.c||ink;ctx.fillText(s,x,yy)};
@@ -2196,7 +2239,7 @@ async function exportCustPdf(id){
 }
 async function drawLedgerPages(){
   const b=S.business,W=1190,H=1684,M=84,FONT='Vazirmatn,Tahoma,"Segoe UI",sans-serif',pages=[];
-  const hue=S.settings.hue,brand='hsl('+hue+' 56% 26%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
+  const hue=S.settings.hue,brand='hsl('+hue+' '+hueSat(hue)+'% 26%)',ink='#15302c',mut='#68807b',pos='#2b8a4e',neg='#cc4838',line='#dde7e5';
   let cv,ctx,y;
   const newPage=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);pages.push(cv);y=M};
   const tx=(s,x,yy,o)=>{o=o||{};ctx.font=(o.w||400)+' '+(o.s||28)+'px '+FONT;ctx.direction=o.dir||'rtl';ctx.textAlign=o.al||'right';ctx.fillStyle=o.c||ink;ctx.fillText(s,x,yy)};
@@ -2236,13 +2279,16 @@ async function drawLedgerPages(){
   pages.forEach((p3,i)=>{const g=p3.getContext('2d');g.font='400 22px '+FONT;g.fillStyle=mut;g.direction='ltr';g.textAlign='center';g.fillText((i+1)+' / '+pages.length,W/2,H-34)});
   return pages;
 }
-async function exportLedgerPdf(){
+async function exportLedgerPdf(forPrint){
   try{
     toast('در حال ساخت PDF…');
     try{await document.fonts.load('600 20px Vazirmatn');await document.fonts.load('400 20px Vazirmatn')}catch(e){}
     const pages=await drawLedgerPages();
-    if(!await previewPages(pages))return;
-    await saveFile('ledger-'+today()+'.pdf',makePdf(pages.map(cv=>b64bytes(cv.toDataURL('image/jpeg',.9))),pages[0].width,pages[0].height));
+    if(!await previewPages(pages,forPrint))return;
+    const by=makePdf(pages.map(cv=>b64bytes(cv.toDataURL('image/jpeg',.9))),pages[0].width,pages[0].height);
+    if(forPrint&&await shareForPrint('ledger-'+today()+'.pdf',by))return;
+    const ok=await saveFile('ledger-'+today()+'.pdf',by);
+    if(ok&&forPrint)setTimeout(()=>toast('برای چاپ، فایل PDF را باز کنید و از آن چاپ بگیرید.'),2400);
   }catch(e){toast('ساخت فایل ممکن نشد')}
 }
 async function exportQB(){
@@ -2446,12 +2492,26 @@ const G_DEFAULT_CID='';
 const G_SCOPE='https://www.googleapis.com/auth/drive.file openid email profile';
 let gTok=null,gExp=0,gFiles=null,gBusy=false;
 function gCid(){return ((S.settings.gcid||G_DEFAULT_CID)||'').trim()}
+const NGA=()=>NATIVE()&&window.NativeGAuth;
+let gaInit=false;
+async function nativeGAuth(interactive){
+  const G=window.NativeGAuth;
+  if(!gaInit){try{await G.initialize({scopes:['https://www.googleapis.com/auth/drive.file','email','profile'],grantOfflineAccess:false})}catch(e){}gaInit=true}
+  let u;
+  if(interactive){u=await G.signIn()}else{try{u=await G.refresh()}catch(e){u=await G.signIn()}}
+  const a=(u&&u.authentication)||u||{};
+  if(!a.accessToken)throw new Error('ورود به گوگل ممکن نشد');
+  gTok=a.accessToken;gExp=Date.now()+3300000;
+  if(u&&(u.email||u.name))S.settings.g={email:u.email||'',name:u.name||u.email||'',pic:u.imageUrl||''};
+  return gTok;
+}
 function gLoad(){return new Promise((res,rej)=>{
   if(window.google&&google.accounts&&google.accounts.oauth2)return res();
   const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>res();sc.onerror=()=>rej(new Error('برای اتصال به گوگل اینترنت لازم است'));document.head.appendChild(sc);
 })}
 function gAuth(interactive){return new Promise(async(res,rej)=>{
   if(gTok&&Date.now()<gExp-60000)return res(gTok);
+  if(NGA()){try{return res(await nativeGAuth(interactive))}catch(e){return rej(new Error((e&&e.message&&e.message!=='undefined')?'ورود گوگل: '+e.message:'ورود به گوگل لغو یا ممکن نشد'))}}
   try{await gLoad()}catch(e){return rej(e)}
   try{
     const c=google.accounts.oauth2.initTokenClient({client_id:gCid(),scope:G_SCOPE,
@@ -2477,15 +2537,17 @@ async function gRefresh(){
   gBusy=false;render();
 }
 async function gSignIn(){
-  if(!gCid()){toast('ابتدا Client ID را وارد کنید');return}
+  if(!gCid()&&!NGA()){toast('ابتدا Client ID را وارد کنید');return}
   try{
     await gAuth(true);
+    if(NGA()){save();gFiles=null;render();toast('به حساب گوگل وصل شد');return}
     const r=await gApi('https://www.googleapis.com/oauth2/v3/userinfo');const u=await r.json();
     S.settings.g={email:u.email||'',name:u.name||u.email||'',pic:u.picture||''};save();gFiles=null;render();toast('به حساب گوگل وصل شد');
   }catch(e){toast(e.message)}
 }
 function gSignOut(){
-  try{if(gTok&&window.google)google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}
+  try{if(NGA())window.NativeGAuth.signOut()}catch(e){}
+  try{if(gTok&&window.google&&google.accounts)google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}
   gTok=null;gFiles=null;delete S.settings.g;save();render();
 }
 async function gNewBackup(){
@@ -2516,7 +2578,7 @@ async function gDeleteFile(id){
   });
 }
 function gOnline(){
-  const g=S.settings.g,cid=gCid();
+  const g=S.settings.g,cid=gCid()||(NGA()?'native':'');
   if(!cid){
     return '<div class="note">برای ذخیره خودکار در Google Drive یک بار «Client ID» گوگل را وارد کنید.</div>'
      +'<div class="f"><label for="g-cid">Google Client ID</label><input id="g-cid" class="tel" dir="ltr" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div>'
@@ -2690,7 +2752,9 @@ function run(a,d,t){
     case 'receipt':receiptSheet(d.id);break;
     case 'rcmode':receiptSheet(d.id,d.v);break;
     case 'rcpick':{closeCfm();const c=S.customers.find(x=>x.id===d.id);if(c)waOpen(stmtText(c),'')}break;
-    case 'rcstmt':{closeCfm();const c=S.customers.find(x=>x.id===d.id);if(c)waOpen(stmtText(c),c.phone)}break;
+    case 'rcstmt':{closeCfm();const c=S.customers.find(x=>x.id===d.id);if(c)stmtToSheet(c)}break;
+    case 'stpick':pickContactInto('st-num');break;
+    case 'stsend':{const c=S.customers.find(x=>x.id===d.id),v=((document.getElementById('st-num')||{}).value||'').trim();if(!waNum(v)){toast('شماره را وارد کنید');break}closeSheet();if(c)waOpen(stmtText(c),v)}break;
     case 'rcwa':{const rc=document.getElementById('rc'),ph=document.getElementById('rc-ph');waOpen(rc.value,ph?ph.value:'')}break;
     case 'repwa':waOpen(reportText(),'');break;
     case 'bksgd':closeSheet();if(S.settings.g)gNewBackup();else{ui.tab='db';ui.dbTab='online';render()}break;
@@ -2728,7 +2792,8 @@ function run(a,d,t){
     case 'togcur':{
       const on=S.settings.cur[d.v],cnt=curs().length;
       if(on&&cnt<=1)break;
-      S.settings.cur[d.v]=!on;save();fixCur();curSheet();render();break}
+      S.settings.cur[d.v]=!on;save();fixCur();const _cl=document.querySelector('.curlist'),_st=_cl?_cl.scrollTop:0;curSheet();render();const _c2=document.querySelector('.curlist');if(_c2)_c2.scrollTop=_st;break}
+    case 'closesheet':closeSheet();break;
     case 'pinchange':closeSheet();showPin('verify',()=>showPin('new'));break;
     case 'pinoff':closeSheet();showPin('verify',()=>{S.settings.pinHash='';S.settings.bio='';S.settings.face='';save();render();toast('پین‌کد غیرفعال شد')});break;
     case 'pk':pkPress(d.v);break;
@@ -2780,6 +2845,7 @@ function run(a,d,t){
     case 'ledmenu':ledMenu();break;
     case 'ledrefresh':render();toast('تازه شد');break;
     case 'ledpdf':exportLedgerPdf();break;
+    case 'ledprint':exportLedgerPdf(true);break;
     case 'tut':tutSheet();break;
     case 'custpdf':exportCustPdf(d.id);break;
     case 'custtitles':ui.tab='titles';render();break;
